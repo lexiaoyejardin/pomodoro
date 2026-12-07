@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EFEFEF">
+<title>番茄钟</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: light;
+  --orange: #E9631A;
+  --orange-press: #D05512;
+  --orange-soft: rgba(233, 99, 26, .09);
+  --paper: #EFEFEF;
+  --card: #FFFFFF;
+  --slate: #315762;
+  --slate-60: rgba(49, 87, 98, .60);
+  --slate-35: rgba(49, 87, 98, .34);
+  --line: rgba(49, 87, 98, .12);
+  --sans: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--slate);
+  min-height: 100vh; min-height: 100dvh;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 8px;
+}
+.app { max-width: 560px; margin: 0 auto; padding: 0 24px; }
+
+/* ───────── 计时页 ───────── */
+#page-timer { display: none; flex-direction: column; min-height: calc(100vh - 96px); min-height: calc(100dvh - 96px); }
+#page-timer.on { display: flex; }
+
+.topline { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 2px 0; }
+.topline .date { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.topline .date small { font-weight: 400; color: var(--slate-60); margin-left: 7px; font-size: 12.5px; }
+.today-line { font-size: 12.5px; color: var(--slate-60); }
+.today-line b { color: var(--slate); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.timer-stack { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 0 18px; }
+
+/* 模式分段控件 */
+.seg { display: flex; background: rgba(49, 87, 98, .06); border-radius: 13px; padding: 3px; }
+.seg button {
+  padding: 8px 16px; border-radius: 10px; font-size: 13px; color: var(--slate-60);
+  transition: all .2s; white-space: nowrap;
+}
+.seg button.on { background: var(--card); color: var(--slate); font-weight: 600; box-shadow: 0 1px 3px rgba(49,87,98,.10); }
+.seg button b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+
+/* 巨大读数 */
+.clock-zone { padding: 34px 0 10px; text-align: center; }
+.phase-tag { font-size: 13px; color: var(--slate-60); letter-spacing: .14em; height: 20px; }
+.phase-tag .cat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+.clock {
+  font-size: 112px; font-weight: 200; line-height: 1.05; letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+  transition: color .3s;
+}
+.clock .colon { opacity: .35; font-weight: 100; }
+.clock.resting { color: var(--slate-60); }
+
+/* 发丝进度条 */
+.hairline { width: 232px; height: 3px; border-radius: 2px; background: rgba(49, 87, 98, .10); margin: 18px auto 0; overflow: hidden; }
+.hairline i { display: block; height: 100%; width: 100%; background: var(--orange); border-radius: 2px;
+  transform-origin: left; transform: scaleX(1); transition: transform .4s linear; }
+.hairline.resting i { background: var(--slate-35); }
+.phase-note { font-size: 12px; color: var(--slate-35); margin-top: 12px; height: 16px; letter-spacing: .04em; }
+
+/* 分类 */
+.cat-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; padding: 26px 0 30px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 15px; border-radius: 999px; font-size: 13.5px;
+  color: var(--slate-60); border: 1px solid transparent; transition: all .18s;
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate-35); transition: background .18s; }
+.chip.on { background: var(--card); border-color: var(--line); color: var(--slate); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(49,87,98,.08); }
+.chip.on .dot { background: var(--cat, var(--orange)); }
+
+/* 主按钮 */
+.main-btn {
+  width: 218px; height: 58px; border-radius: 29px;
+  background: var(--orange); color: #fff; font-size: 17px; font-weight: 600;
+  letter-spacing: .18em; text-indent: .18em;
+  transition: transform .12s, background .2s, box-shadow .2s;
+  box-shadow: 0 6px 20px rgba(233, 99, 26, .30);
+}
+.main-btn:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(233, 99, 26, .22); }
+.main-btn.running { background: var(--card); color: var(--orange); box-shadow: none; border: 1.5px solid var(--orange); }
+.main-btn.paused { background: var(--orange-press); box-shadow: 0 6px 20px rgba(208, 85, 18, .30); }
+.sub-actions { display: flex; gap: 10px; margin-top: 16px; height: 38px; }
+.sub-btn {
+  padding: 9px 18px; border-radius: 19px; font-size: 13px; color: var(--slate-60);
+  border: 1px solid var(--line); background: transparent;
+}
+.sub-btn.danger { color: #B4491F; border-color: rgba(233, 99, 26, .30); }
+
+/* ───────── 标签栏 ───────── */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(255, 255, 255, .90); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 20;
+}
+.tabbar .inner { display: flex; width: 100%; max-width: 460px; }
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 0 7px; font-size: 10.5px; color: var(--slate-35); letter-spacing: .05em;
+}
+.tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tab.on { color: var(--orange); font-weight: 600; }
+
+/* ───────── 通用页 ───────── */
+.page { display: none; padding-top: 26px; animation: fadein .22s; }
+.page.on { display: block; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } .hairline i { transition: none; } }
+
+.page-h { font-size: 22px; font-weight: 700; letter-spacing: .01em; padding: 0 2px 4px; }
+.page-sub { font-size: 12.5px; color: var(--slate-60); padding: 0 2px 20px; }
+
+/* 统计页 */
+.card {
+  background: var(--card); border-radius: 20px; padding: 18px;
+  box-shadow: 0 1px 2px rgba(49, 87, 98, .05);
+}
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.stat-num { font-size: 40px; font-weight: 200; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stat-num small { font-size: 14px; color: var(--slate-60); margin-left: 4px; font-weight: 400; }
+.stat-label { font-size: 12px; color: var(--slate-60); margin-top: 6px; }
+.sec-title { font-size: 13px; font-weight: 600; color: var(--slate-60); padding: 22px 4px 10px; }
+.donut-wrap { display: flex; align-items: center; gap: 22px; }
+.donut-wrap canvas { width: 136px; height: 136px; flex: none; }
+.legend { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.legend .li { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--slate-60); }
+.legend .li i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.legend .li b { color: var(--slate); margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-wrap { display: flex; align-items: flex-end; gap: 10px; height: 112px; padding: 6px 4px 0; }
+.week-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; }
+.week-bar .bar { width: 100%; max-width: 30px; border-radius: 5px 5px 2px 2px; background: rgba(49, 87, 98, .22); min-height: 2px; margin-top: auto; transition: height .4s; }
+.week-bar.today .bar { background: var(--orange); }
+.week-bar .d { font-size: 11px; color: var(--slate-35); }
+.week-bar.today .d { color: var(--orange); font-weight: 600; }
+.week-bar .n { font-size: 11px; color: var(--slate-60); font-variant-numeric: tabular-nums; height: 15px; }
+.tl-item { display: flex; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.tl-item:last-child { border-bottom: none; padding-bottom: 4px; }
+.tl-item .t { font-size: 13px; color: var(--slate-60); width: 90px; flex: none; font-variant-numeric: tabular-nums; }
+.tl-item .c { display: inline-flex; align-items: center; gap: 7px; }
+.tl-item .c i { width: 7px; height: 7px; border-radius: 50%; }
+.tl-item .m { margin-left: auto; color: var(--slate-60); font-size: 13px; font-variant-numeric: tabular-nums; }
+.empty { text-align: center; color: var(--slate-35); font-size: 13px; padding: 24px 0 12px; line-height: 1.9; }
+
+/* 设置页 */
+.field { padding: 16px 2px; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: none; }
+.field .lab { font-size: 14.5px; font-weight: 600; margin-bottom: 3px; }
+.field .desc { font-size: 12.5px; color: var(--slate-60); line-height: 1.65; }
+.field input[type=number], .field input[type=text] {
+  margin-top: 8px; width: 100%; padding: 11px 13px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); font-size: 15px; color: var(--slate);
+  font-family: inherit; font-variant-numeric: tabular-nums;
+}
+.preset-row { display: flex; gap: 10px; margin-top: 10px; }
+.preset-chip {
+  flex: 1; text-align: center; padding: 11px 6px; border-radius: 14px;
+  background: var(--card); font-size: 13px; color: var(--slate-60);
+  border: 1px solid transparent;
+}
+.preset-chip b { display: block; font-size: 19px; font-weight: 300; color: var(--slate); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.preset-chip.on { border-color: var(--orange); color: var(--slate); background: var(--orange-soft); }
+.preset-chip.on b { color: var(--orange); }
+.cat-edit { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.cat-edit .dot { width: 11px; height: 11px; border-radius: 4px; flex: none; }
+.cat-edit input { flex: 1; padding: 9px 11px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; background: transparent; color: var(--slate); font-family: inherit; }
+.cat-edit input:hover, .cat-edit input:focus { border-color: var(--line); background: var(--card); }
+.cat-edit .del { font-size: 12px; color: var(--slate-35); padding: 6px; }
+.cat-edit .del:hover { color: #B4491F; }
+.add-row { display: flex; gap: 9px; margin-top: 10px; }
+.add-row select, .add-row input { flex: 1; padding: 10px 11px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; background: var(--card); color: var(--slate); font-family: inherit; min-width: 0; }
+.btn-line { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.btn {
+  padding: 11px 19px; border-radius: 13px; font-size: 14px; font-weight: 500;
+  background: var(--card); border: 1px solid var(--line); color: var(--slate);
+}
+.hint { font-size: 12px; color: var(--slate-35); margin-top: 10px; line-height: 1.7; }
+
+/* 记录对话框 */
+#recog-mask {
+  position: fixed; inset: 0; background: rgba(49, 87, 98, .32);
+  z-index: 30; display: none; align-items: center; justify-content: center;
+  padding: 24px; opacity: 0; transition: opacity .2s;
+}
+#recog-mask.show { display: flex; opacity: 1; }
+.recog {
+  width: 100%; max-width: 360px; background: var(--card); border-radius: 22px;
+  padding: 24px 22px 18px; box-shadow: 0 18px 50px rgba(49, 87, 98, .28);
+  transform: translateY(10px) scale(.98); transition: transform .22s;
+}
+#recog-mask.show .recog { transform: none; }
+.recog .r-head { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; }
+.recog .r-head .cat-dot { width: 10px; height: 10px; border-radius: 50%; }
+.recog .r-sub { font-size: 12.5px; color: var(--slate-60); margin: 5px 0 14px; padding-left: 19px; }
+.recog input {
+  width: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 14px;
+  font-size: 15.5px; color: var(--slate); font-family: inherit; background: var(--paper);
+}
+.recog input:focus { border-color: var(--orange); outline: none; background: var(--card); }
+.recog .r-actions { display: flex; gap: 10px; margin-top: 16px; }
+.recog .r-actions .btn { flex: 1; padding: 12px 0; text-align: center; }
+.recog .r-actions .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+.recog .r-hint { font-size: 11.5px; color: var(--slate-35); margin-top: 10px; text-align: center; }
+
+/* toast */
+#toast {
+  position: fixed; left: 50%; bottom: calc(106px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none;
+  background: var(--slate); color: #fff; padding: 11px 22px; border-radius: 13px;
+  font-size: 14px; transition: all .25s; z-index: 50; max-width: 82vw; text-align: center;
+  box-shadow: 0 6px 18px rgba(49, 87, 98, .25);
+}
+#toast.show { opacity: 1; transform: translateX(-50%); }
+
+@media (max-width: 390px) {
+  .clock { font-size: 92px; }
+  .seg button { padding: 8px 12px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══ 计时 ═══ -->
+  <section class="page on" id="page-timer">
+    <div class="topline">
+      <div class="date"><span id="date-str"></span><small id="week-str"></small></div>
+      <div class="today-line" id="today-brief"></div>
+    </div>
+
+    <div class="timer-stack">
+      <div class="seg" id="seg">
+        <button data-mode="short" class="on">短任务 <b>25</b></button>
+        <button data-mode="long">长任务 <b>45</b></button>
+        <button data-mode="custom">自定义</button>
+      </div>
+
+      <div class="clock-zone">
+        <div class="phase-tag" id="phase-tag"></div>
+        <div class="clock" id="clock">25<span class="colon">:</span>00</div>
+        <div class="hairline" id="hairline"><i id="hairline-fill"></i></div>
+        <div class="phase-note" id="phase-note"></div>
+      </div>
+
+      <div class="cat-row" id="cat-row"></div>
+
+      <button class="main-btn" id="main-btn">开 始</button>
+      <div class="sub-actions" id="sub-actions" style="display:none">
+        <button class="sub-btn" id="btn-complete">提前完成并记录</button>
+        <button class="sub-btn danger" id="btn-giveup">放弃</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 统计 ═══ -->
+  <section class="page" id="page-stats">
+    <div class="page-h">今日统计</div>
+    <div class="page-sub" id="stats-sub"></div>
+
+    <div class="stat-grid">
+      <div class="card"><div class="stat-num" id="st-count">0<small>个</small></div><div class="stat-label">番茄</div></div>
+      <div class="card"><div class="stat-num" id="st-mins">0<small>分钟</small></div><div class="stat-label">专注时长</div></div>
+    </div>
+
+    <div class="sec-title">分类分布</div>
+    <div class="card donut-wrap">
+      <canvas id="donut" width="272" height="272"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="sec-title">最近七天</div>
+    <div class="card"><div class="week-wrap" id="week"></div></div>
+
+    <div class="sec-title">时间轴</div>
+    <div class="card" id="timeline"></div>
+  </section>
+
+  <!-- ═══ 设置 ═══ -->
+  <section class="page" id="page-settings">
+    <div class="page-h">设置</div>
+    <div class="page-sub">时长、分类与数据</div>
+
+    <div class="card">
+      <div class="field">
+        <div class="lab">自定义时长</div>
+        <div class="desc">短任务 25+5、长任务 45+15 内置固定；自定义模式在这里调整</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="number" id="cfg-focus" min="5" max="120" inputmode="numeric" placeholder="专注分钟">
+          <span style="color:var(--slate-35)">+</span>
+          <input type="number" id="cfg-rest" min="1" max="60" inputmode="numeric" placeholder="休息分钟">
+        </div>
+      </div>
+      <div class="field">
+        <div class="lab">分类</div>
+        <div class="desc">番茄钟的归属类别，目标和对齐分析都建立在类别上</div>
+        <div id="cat-list"></div>
+        <div class="add-row">
+          <input type="text" id="new-cat" placeholder="新分类名称" maxlength="10">
+          <select id="new-cat-color"></select>
+          <button class="btn" id="btn-add-cat">添加</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="lab">数据</div>
+        <div class="btn-line">
+          <button class="btn" id="btn-export">导出备份</button>
+          <button class="btn" id="btn-import">导入备份</button>
+        </div>
+        <div class="hint" id="storage-hint"></div>
+      </div>
+      <div class="field">
+        <div class="lab">云同步（即将启用）</div>
+        <div class="desc">第二期接入 Supabase 后，在此填入地址与密钥即可三端同步。当前数据保存在本机浏览器中。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ 标签栏 ═══ -->
+<nav class="tabbar">
+  <div class="inner">
+    <button class="tab on" data-page="timer">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>计时
+    </button>
+    <button class="tab" data-page="stats">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>统计
+    </button>
+    <button class="tab" data-page="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>设置
+    </button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
+<!-- ═══ 完成记录对话框 ═══ -->
+<div id="recog-mask">
+  <div class="recog" role="dialog" aria-label="记录刚才的任务">
+    <div class="r-head"><span class="cat-dot" id="recog-dot"></span><span id="recog-title">番茄完成</span></div>
+    <div class="r-sub" id="recog-sub"></div>
+    <input type="text" id="recog-input" placeholder="刚才做了什么？" maxlength="40" autocomplete="off">
+    <div class="r-actions">
+      <button class="btn" id="recog-skip">不写了</button>
+      <button class="btn primary" id="recog-save">记下来</button>
+    </div>
+    <div class="r-hint">回车即保存 · 之后可在时间轴回看</div>
+  </div>
+</div>
+
+<script>
+/* ═══════════ 数据层 ═══════════ */
+const STORE_KEY = 'pomodoro.v1';
+const PALETTE = ['#E9631A', '#315762', '#B4491F', '#6E93A0', '#D98E4A', '#4A7A6E', '#8A5A83', '#C07A6A'];
+const PRESETS = {
+  short: { label: '短任务', focus: 25, rest: 5 },
+  long:  { label: '长任务', focus: 45, rest: 15 },
+  custom:{ label: '自定义', focus: 35, rest: 8 },
+};
+
+const defaults = () => ({
+  mode: 'short',
+  customFocus: 35, customRest: 8,
+  cats: [
+    { id: 'c1', name: '设计', color: '#E9631A' },
+    { id: 'c2', name: '学习', color: '#315762' },
+    { id: 'c3', name: '求职', color: '#D98E4A' },
+    { id: 'c4', name: '生活', color: '#6E93A0' },
+  ],
+  lastCatId: null,
+  sessions: []   // {id, catId, start(ms), dur(min), focus(min)}
+});
+
+let db;
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    db = raw ? Object.assign(defaults(), JSON.parse(raw)) : defaults();
+  } catch (e) { db = defaults(); }
+}
+let memOnly = false;
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  catch (e) { memOnly = true; }
+}
+load();
+function preset() {
+  if (db.mode === 'custom') return { label: '自定义', focus: db.customFocus, rest: db.customRest };
+  return PRESETS[db.mode] || PRESETS.short;
+}
+
+/* ═══════════ 工具 ═══════════ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const WEEK_CN = ['日', '一', '二', '三', '四', '五', '六'];
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+const catById = id => db.cats.find(c => c.id === id);
+function todaySessions() { const k = dayKey(Date.now()); return db.sessions.filter(s => dayKey(s.start) === k); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ═══════════ 计时器 ═══════════ */
+const T = { phase: 'idle', catId: null, endAt: 0, total: 0, remain: 0, tick: null, startAt: 0, focusTotal: 0 };
+const fill = $('#hairline-fill');
+function setClock(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  $('#clock').innerHTML = `${m}<span class="colon">:</span>${pad(s)}`;
+  document.title = (T.phase === 'idle') ? '番茄钟' : `${pad(m)}:${pad(s)} · 番茄钟`;
+}
+function setFill(ratio) { fill.style.transform = `scaleX(${ratio})`; }
+
+function renderTimer() {
+  const btn = $('#main-btn'), sub = $('#sub-actions'), tag = $('#phase-tag'),
+        note = $('#phase-note'), clock = $('#clock'), hl = $('#hairline');
+  const resting = T.phase === 'rest' || T.phase === 'rest-paused';
+  clock.classList.toggle('resting', resting);
+  hl.classList.toggle('resting', resting);
+  const catName = T.catId && catById(T.catId) ? catById(T.catId).name : '';
+  if (T.phase === 'idle') {
+    const p = preset();
+    btn.textContent = '开 始'; btn.className = 'main-btn';
+    sub.style.display = 'none';
+    tag.innerHTML = p.label;
+    note.textContent = `${p.focus} + ${p.rest} 分钟`;
+    setClock(p.focus * 60); setFill(1);
+  } else if (T.phase === 'focus' || T.phase === 'paused') {
+    btn.textContent = T.phase === 'focus' ? '暂 停' : '继 续';
+    btn.className = 'main-btn' + (T.phase === 'focus' ? ' running' : ' paused');
+    sub.style.display = 'flex';
+    const c = catById(T.catId);
+    tag.innerHTML = (c ? `<span class="cat-dot" style="background:${c.color}"></span>${c.name}` : '') ;
+    note.textContent = T.phase === 'paused' ? '已暂停' : `目标 ${Math.round(T.total/60)} 分钟`;
+  } else {
+    btn.textContent = T.phase === 'rest' ? '跳过休息' : '继 续';
+    btn.className = 'main-btn' + (T.phase === 'rest' ? ' running' : ' paused');
+    sub.style.display = 'none';
+    tag.textContent = '休息';
+    note.textContent = T.phase === 'rest-paused' ? '已暂停' : '起来走走，看看远处';
+  }
+}
+function renderSeg() {
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === db.mode));
+  document.querySelector('#seg button[data-mode=custom] b, #seg button[data-mode=custom]');
+  const customBtn = document.querySelector('#seg [data-mode=custom]');
+  customBtn.innerHTML = db.mode === 'custom' ? `自定义 <b>${db.customFocus}</b>` : '自定义';
+}
+
+function startFocus(catId, minutes) {
+  const p = preset();
+  T.phase = 'focus'; T.catId = catId;
+  T.total = (minutes || p.focus) * 60; T.focusTotal = T.total;
+  T.endAt = Date.now() + T.total * 1000; T.startAt = Date.now();
+  db.lastCatId = catId; save();
+  clearInterval(T.tick); T.tick = setInterval(loop, 250);
+  renderTimer(); chime();
+}
+function startRest(restMin) {
+  T.phase = 'rest'; T.total = (restMin || preset().rest) * 60;
+  T.endAt = Date.now() + T.total * 1000;
+  clearInterval(T.tick); T.tick = setInterval(loop, 250);
+  renderTimer();
+}
+function loop() {
+  T.remain = Math.max(0, Math.round((T.endAt - Date.now()) / 1000));
+  setClock(T.remain);
+  setFill(T.remain / T.total);
+  if (T.remain <= 0) {
+    clearInterval(T.tick);
+    if (T.phase === 'focus') {
+      const s = recordSession(Math.round(T.total / 60)); chime();
+      startRest(); showRecog(s);
+    } else {
+      chime(); toast('休息结束，来一颗新的番茄吧');
+      T.phase = 'idle'; renderTimer();
+    }
+  }
+}
+function recordSession(minOverride) {
+  const spent = minOverride || Math.max(1, Math.round((Date.now() - T.startAt) / 60000));
+  const s = { id: uid(), catId: T.catId, start: T.startAt, dur: spent, focus: Math.round(T.focusTotal / 60), note: '' };
+  db.sessions.push(s); save(); renderTodayBrief();
+  if ($('#page-stats').classList.contains('on')) renderStats();
+  return s;
+}
+
+/* 完成记录对话框：番茄完成后顺势写下刚才做了什么 */
+let recogSession = null;
+function showRecog(s) {
+  recogSession = s;
+  const c = catById(s.catId);
+  $('#recog-dot').style.background = c ? c.color : '#999';
+  $('#recog-title').textContent = c ? c.name + ' · 完成' : '番茄完成';
+  $('#recog-sub').textContent = `专注 ${s.dur} 分钟`;
+  const inp = $('#recog-input'); inp.value = '';
+  $('#recog-mask').classList.add('show');
+  setTimeout(() => inp.focus(), 120);
+}
+function closeRecog() { $('#recog-mask').classList.remove('show'); recogSession = null; }
+$('#recog-save').addEventListener('click', () => {
+  const v = $('#recog-input').value.trim();
+  if (recogSession) { recogSession.note = v; save(); }
+  if ($('#page-stats').classList.contains('on')) renderStats();
+  closeRecog(); toast(v ? '已记下' : '已记录');
+});
+$('#recog-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('#recog-save').click(); });
+$('#recog-skip').addEventListener('click', closeRecog);
+$('#recog-mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeRecog(); });
+function chime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18, .36].forEach(d => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 784; o.type = 'sine';
+      g.gain.setValueAtTime(0.001, ctx.currentTime + d);
+      g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.16);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.2);
+    });
+  } catch (e) {}
+}
+
+$('#main-btn').addEventListener('click', () => {
+  if (T.phase === 'idle') {
+    T.catId = db.lastCatId && catById(db.lastCatId) ? db.lastCatId : (db.cats[0] && db.cats[0].id);
+    if (!T.catId) { toast('请先在设置里添加一个分类'); return; }
+    startFocus(T.catId);
+  } else if (T.phase === 'focus') { clearInterval(T.tick); T.phase = 'paused'; renderTimer(); }
+  else if (T.phase === 'paused') { T.endAt = Date.now() + T.remain * 1000; T.phase = 'focus'; T.tick = setInterval(loop, 250); renderTimer(); }
+  else if (T.phase === 'rest') { clearInterval(T.tick); T.phase = 'idle'; renderTimer(); }
+  else if (T.phase === 'rest-paused') { T.endAt = Date.now() + T.remain * 1000; T.phase = 'rest'; T.tick = setInterval(loop, 250); renderTimer(); }
+});
+$('#btn-complete').addEventListener('click', () => {
+  if (T.phase !== 'focus' && T.phase !== 'paused') return;
+  clearInterval(T.tick);
+  const s = recordSession(); chime(); startRest(); showRecog(s);
+});
+$('#btn-giveup').addEventListener('click', () => {
+  clearInterval(T.tick); T.phase = 'idle'; renderTimer(); toast('已放弃，这颗不计入统计');
+});
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
+  if (T.phase !== 'idle') { toast('计时中，结束后再切换模式'); return; }
+  db.mode = b.dataset.mode; save(); renderSeg(); renderTimer();
+}));
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+    e.preventDefault(); $('#main-btn').click();
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (T.phase === 'focus' || T.phase === 'paused') { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ═══════════ 分类选择 ═══════════ */
+function renderCats() {
+  const row = $('#cat-row');
+  const sel = T.catId || db.lastCatId || (db.cats[0] && db.cats[0].id);
+  row.innerHTML = db.cats.map(c => `
+    <button class="chip ${c.id === sel ? 'on' : ''}" data-cat="${c.id}" style="--cat:${c.color}">
+      <span class="dot"></span>${c.name}
+    </button>`).join('') || '<span class="empty">先去设置添加分类</span>';
+  row.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    T.catId = b.dataset.cat; db.lastCatId = T.catId; save(); renderCats();
+  }));
+}
+
+/* ═══════════ 今日概览 ═══════════ */
+function renderTodayBrief() {
+  const ss = todaySessions();
+  const mins = ss.reduce((a, s) => a + s.dur, 0);
+  $('#today-brief').innerHTML = `今日 <b>${ss.length}</b> 个 · <b>${mins}</b> 分钟`;
+}
+function renderTopDate() {
+  const d = new Date();
+  $('#date-str').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  $('#week-str').textContent = `周${WEEK_CN[d.getDay()]}`;
+}
+
+/* ═══════════ 统计页 ═══════════ */
+function renderStats() {
+  const ss = todaySessions();
+  const mins = ss.reduce((a, s) => a + s.dur, 0);
+  $('#stats-sub').textContent = ss.length ? `完成 ${ss.length} 颗番茄，共 ${mins} 分钟专注` : '还今天的第一颗番茄';
+  $('#st-count').innerHTML = `${ss.length}<small>个</small>`;
+  $('#st-mins').innerHTML = `${mins}<small>分钟</small>`;
+
+  const byCat = {};
+  ss.forEach(s => { byCat[s.catId] = (byCat[s.catId] || 0) + s.dur; });
+  const items = Object.entries(byCat).map(([id, m]) => ({ cat: catById(id), m })).filter(x => x.cat);
+  const total = items.reduce((a, x) => a + x.m, 0);
+  const cv = $('#donut'), ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 272, 272);
+  let ang = -Math.PI / 2;
+  items.forEach(x => {
+    const a2 = ang + (x.m / total) * Math.PI * 2;
+    ctx.beginPath(); ctx.strokeStyle = x.cat.color; ctx.lineWidth = 32;
+    ctx.arc(136, 136, 104, ang + 0.03, a2 - 0.03); ctx.stroke(); ang = a2;
+  });
+  if (!items.length) {
+    ctx.beginPath(); ctx.strokeStyle = 'rgba(49,87,98,.10)'; ctx.lineWidth = 32;
+    ctx.arc(136, 136, 104, 0, Math.PI * 2); ctx.stroke();
+  }
+  $('#legend').innerHTML = items.length
+    ? items.map(x => `<div class="li"><i style="background:${x.cat.color}"></i>${x.cat.name}<b>${x.m} 分</b></div>`).join('')
+    : '<div class="empty">今天还没有番茄<br>回去按一下橙色按钮</div>';
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dayKey(d.getTime());
+    const n = db.sessions.filter(s => dayKey(s.start) === k).length;
+    days.push({ label: WEEK_CN[d.getDay()], n, today: i === 0 });
+  }
+  const max = Math.max(1, ...days.map(d => d.n));
+  $('#week').innerHTML = days.map(d => `
+    <div class="week-bar ${d.today ? 'today' : ''}">
+      <span class="n">${d.n || ''}</span>
+      <div class="bar" style="height:${Math.max(2, d.n / max * 62)}px"></div>
+      <span class="d">${d.label}</span>
+    </div>`).join('');
+
+  const sorted = [...ss].sort((a, b) => b.start - a.start);
+  $('#timeline').innerHTML = sorted.length ? sorted.map(s => {
+    const c = catById(s.catId), d = new Date(s.start);
+    return `<div class="tl-item">
+      <span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
+      <span class="c"><i style="background:${c ? c.color : '#999'}"></i>${c ? c.name : '已删除'}${s.note ? ` · ${s.note}` : ''}</span>
+      <span class="m">${s.dur} 分钟</span>
+    </div>`;
+  }).join('') : '<div class="empty">时间轴空空的</div>';
+}
+
+/* ═══════════ 设置页 ═══════════ */
+function renderSettings() {
+  $('#cfg-focus').value = db.customFocus;
+  $('#cfg-rest').value = db.customRest;
+  $('#cat-list').innerHTML = db.cats.map(c => `
+    <div class="cat-edit">
+      <span class="dot" style="background:${c.color}"></span>
+      <input value="${c.name}" data-id="${c.id}" maxlength="10">
+      <button class="del" data-id="${c.id}">删除</button>
+    </div>`).join('');
+  $('#cat-list').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+    const c = catById(inp.dataset.id); if (c && inp.value.trim()) { c.name = inp.value.trim(); save(); renderCats(); }
+  }));
+  $('#cat-list').querySelectorAll('.del').forEach(b => b.addEventListener('click', () => {
+    const used = db.sessions.some(s => s.catId === b.dataset.id);
+    if (used && !confirm('这个分类已有番茄记录，删除后记录保留但显示为“已删除”。确定？')) return;
+    if (!used && !confirm('确定删除这个分类？')) return;
+    db.cats = db.cats.filter(c => c.id !== b.dataset.id); save(); renderCats(); renderSettings();
+  }));
+  const usedColors = new Set(db.cats.map(c => c.color));
+  const names = { 0: '橙', 1: '石板', 2: '砖', 3: '雾蓝', 4: '杏', 5: '松绿', 6: '紫灰', 7: '陶' };
+  $('#new-cat-color').innerHTML = PALETTE.map((p, i) =>
+    `<option value="${p}" ${usedColors.has(p) ? 'disabled' : ''}>${names[i]}</option>`).join('');
+  $('#storage-hint').textContent = memOnly
+    ? '当前处于预览模式，数据只在内存里。用浏览器打开此文件即可正常保存。'
+    : `本机已存 ${db.sessions.length} 条记录，保存在此浏览器中。`;
+}
+$('#cfg-focus').addEventListener('change', e => {
+  const v = Math.min(120, Math.max(5, +e.target.value || 35)); e.target.value = v;
+  db.customFocus = v; save(); if (T.phase === 'idle') { renderSeg(); renderTimer(); }
+});
+$('#cfg-rest').addEventListener('change', e => {
+  const v = Math.min(60, Math.max(1, +e.target.value || 8)); e.target.value = v;
+  db.customRest = v; save();
+});
+$('#btn-add-cat').addEventListener('click', () => {
+  const name = $('#new-cat').value.trim(), color = $('#new-cat-color').value;
+  if (!name) { toast('给分类起个名字'); return; }
+  if (db.cats.length >= 8) { toast('最多 8 个分类，够用了'); return; }
+  db.cats.push({ id: uid(), name, color }); save();
+  $('#new-cat').value = ''; renderCats(); renderSettings(); toast('已添加');
+});
+$('#btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `番茄钟备份-${dayKey(Date.now())}.json`; a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('#btn-import').addEventListener('click', () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (!data.sessions || !data.cats) throw 0;
+        if (!confirm(`导入 ${data.sessions.length} 条记录并覆盖当前数据？`)) return;
+        db = Object.assign(defaults(), data); save();
+        renderCats(); renderSeg(); renderSettings(); renderTodayBrief(); toast('导入成功');
+      } catch (e) { toast('文件格式不对，导入失败'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+});
+
+/* ═══════════ 标签切换 ═══════════ */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + t.dataset.page));
+  if (t.dataset.page === 'stats') renderStats();
+  if (t.dataset.page === 'settings') renderSettings();
+}));
+
+/* ═══════════ URL 参数唤起（Siri/快捷指令预留）═══════════ */
+(function autoStart() {
+  const q = new URLSearchParams(location.search);
+  const min = +q.get('start'), catName = q.get('cat');
+  if (!min) return;
+  const cat = db.cats.find(c => catName && c.name === catName) || db.cats[0];
+  if (!cat) return;
+  setTimeout(() => { startFocus(cat.id, Math.min(120, Math.max(1, min))); toast(`${cat.name} · ${min} 分钟，已自动开始`); }, 400);
+})();
+
+/* ═══════════ 启动 ═══════════ */
+renderTopDate(); renderCats(); renderSeg(); renderTimer(); renderTodayBrief();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && T.tick) loop(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

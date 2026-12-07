@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+node_modules/
+
+# 需求文档不公开
+番茄钟方案.md

@@ -1626,7 +1626,8 @@ updateReviewBadge();
 setInterval(updateReviewBadge, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && T.tick) loop(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // updateViaCache: 'none'：每次打开都向服务器确认 sw.js 有没有新版本
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>

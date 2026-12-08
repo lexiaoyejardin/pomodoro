@@ -27,14 +27,13 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: var(--sans);
-  background: var(--paper);
-  color: var(--slate);
+  background: var(--paper); color: var(--slate);
   min-height: 100vh; min-height: 100dvh;
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
 }
 button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-button:focus-visible, input:focus-visible, select:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 8px;
 }
 .app { max-width: 560px; margin: 0 auto; padding: 0 24px; }
@@ -42,56 +41,38 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 /* ───────── 计时页 ───────── */
 #page-timer { display: none; flex-direction: column; min-height: calc(100vh - 96px); min-height: calc(100dvh - 96px); }
 #page-timer.on { display: flex; }
-
 .topline { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 2px 0; }
 .topline .date { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
 .topline .date small { font-weight: 400; color: var(--slate-60); margin-left: 7px; font-size: 12.5px; }
 .today-line { font-size: 12.5px; color: var(--slate-60); }
 .today-line b { color: var(--slate); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.timer-stack { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 0 18px; }
-
-/* 模式分段控件 */
+.timer-stack { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 0 18px; }
 .seg { display: flex; background: rgba(49, 87, 98, .06); border-radius: 13px; padding: 3px; }
-.seg button {
-  padding: 8px 16px; border-radius: 10px; font-size: 13px; color: var(--slate-60);
-  transition: all .2s; white-space: nowrap;
-}
+.seg button { padding: 8px 16px; border-radius: 10px; font-size: 13px; color: var(--slate-60); transition: all .2s; white-space: nowrap; }
 .seg button.on { background: var(--card); color: var(--slate); font-weight: 600; box-shadow: 0 1px 3px rgba(49,87,98,.10); }
 .seg button b { font-weight: inherit; font-variant-numeric: tabular-nums; }
-
-/* 巨大读数 */
-.clock-zone { padding: 34px 0 10px; text-align: center; }
+.clock-zone { padding: 30px 0 8px; text-align: center; }
 .phase-tag { font-size: 13px; color: var(--slate-60); letter-spacing: .14em; height: 20px; }
 .phase-tag .cat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
 .clock {
-  font-size: 112px; font-weight: 200; line-height: 1.05; letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
-  transition: color .3s;
+  font-size: 108px; font-weight: 200; line-height: 1.05; letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; transition: color .3s;
 }
 .clock .colon { opacity: .35; font-weight: 100; }
 .clock.resting { color: var(--slate-60); }
-
-/* 发丝进度条 */
-.hairline { width: 232px; height: 3px; border-radius: 2px; background: rgba(49, 87, 98, .10); margin: 18px auto 0; overflow: hidden; }
-.hairline i { display: block; height: 100%; width: 100%; background: var(--orange); border-radius: 2px;
-  transform-origin: left; transform: scaleX(1); transition: transform .4s linear; }
+.hairline { width: 232px; height: 3px; border-radius: 2px; background: rgba(49, 87, 98, .10); margin: 16px auto 0; overflow: hidden; }
+.hairline i { display: block; height: 100%; width: 100%; background: var(--orange); border-radius: 2px; transform-origin: left; transform: scaleX(1); transition: transform .4s linear; }
 .hairline.resting i { background: var(--slate-35); }
-.phase-note { font-size: 12px; color: var(--slate-35); margin-top: 12px; height: 16px; letter-spacing: .04em; }
-
-/* 分类 */
-.cat-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; padding: 26px 0 30px; }
+.phase-note { font-size: 12px; color: var(--slate-35); margin-top: 11px; height: 16px; letter-spacing: .04em; }
+.cat-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; padding: 24px 0 28px; }
 .chip {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 15px; border-radius: 999px; font-size: 13.5px;
   color: var(--slate-60); border: 1px solid transparent; transition: all .18s;
 }
 .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate-35); transition: background .18s; }
-.chip.on { background: var(--card); border-color: var(--line); color: var(--slate); font-weight: 600;
-  box-shadow: 0 1px 3px rgba(49,87,98,.08); }
+.chip.on { background: var(--card); border-color: var(--line); color: var(--slate); font-weight: 600; box-shadow: 0 1px 3px rgba(49,87,98,.08); }
 .chip.on .dot { background: var(--cat, var(--orange)); }
-
-/* 主按钮 */
 .main-btn {
   width: 218px; height: 58px; border-radius: 29px;
   background: var(--orange); color: #fff; font-size: 17px; font-weight: 600;
@@ -103,10 +84,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .main-btn.running { background: var(--card); color: var(--orange); box-shadow: none; border: 1.5px solid var(--orange); }
 .main-btn.paused { background: var(--orange-press); box-shadow: 0 6px 20px rgba(208, 85, 18, .30); }
 .sub-actions { display: flex; gap: 10px; margin-top: 16px; height: 38px; }
-.sub-btn {
-  padding: 9px 18px; border-radius: 19px; font-size: 13px; color: var(--slate-60);
-  border: 1px solid var(--line); background: transparent;
-}
+.sub-btn { padding: 9px 18px; border-radius: 19px; font-size: 13px; color: var(--slate-60); border: 1px solid var(--line); background: transparent; }
 .sub-btn.danger { color: #B4491F; border-color: rgba(233, 99, 26, .30); }
 
 /* ───────── 标签栏 ───────── */
@@ -118,33 +96,29 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 20;
 }
-.tabbar .inner { display: flex; width: 100%; max-width: 460px; }
-.tab {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 9px 0 7px; font-size: 10.5px; color: var(--slate-35); letter-spacing: .05em;
-}
+.tabbar .inner { display: flex; width: 100%; max-width: 520px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 7px; font-size: 10.5px; color: var(--slate-35); letter-spacing: .05em; }
 .tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tab.on { color: var(--orange); font-weight: 600; }
+.tab .dot-badge { position: absolute; margin: -2px 0 0 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+.tab { position: relative; }
 
-/* ───────── 通用页 ───────── */
+/* ───────── 通用 ───────── */
 .page { display: none; padding-top: 26px; animation: fadein .22s; }
 .page.on { display: block; }
 @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .page { animation: none; } .hairline i { transition: none; } }
-
 .page-h { font-size: 22px; font-weight: 700; letter-spacing: .01em; padding: 0 2px 4px; }
-.page-sub { font-size: 12.5px; color: var(--slate-60); padding: 0 2px 20px; }
+.page-sub { font-size: 12.5px; color: var(--slate-60); padding: 0 2px 18px; }
+.card { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 1px 2px rgba(49, 87, 98, .05); }
+.sec-title { font-size: 13px; font-weight: 600; color: var(--slate-60); padding: 22px 4px 10px; }
+.empty { text-align: center; color: var(--slate-35); font-size: 13px; padding: 22px 0 10px; line-height: 1.9; }
 
 /* 统计页 */
-.card {
-  background: var(--card); border-radius: 20px; padding: 18px;
-  box-shadow: 0 1px 2px rgba(49, 87, 98, .05);
-}
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .stat-num { font-size: 40px; font-weight: 200; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .stat-num small { font-size: 14px; color: var(--slate-60); margin-left: 4px; font-weight: 400; }
 .stat-label { font-size: 12px; color: var(--slate-60); margin-top: 6px; }
-.sec-title { font-size: 13px; font-weight: 600; color: var(--slate-60); padding: 22px 4px 10px; }
 .donut-wrap { display: flex; align-items: center; gap: 22px; }
 .donut-wrap canvas { width: 136px; height: 136px; flex: none; }
 .legend { flex: 1; display: flex; flex-direction: column; gap: 9px; }
@@ -161,10 +135,108 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .tl-item { display: flex; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .tl-item:last-child { border-bottom: none; padding-bottom: 4px; }
 .tl-item .t { font-size: 13px; color: var(--slate-60); width: 90px; flex: none; font-variant-numeric: tabular-nums; }
-.tl-item .c { display: inline-flex; align-items: center; gap: 7px; }
-.tl-item .c i { width: 7px; height: 7px; border-radius: 50%; }
+.tl-item .c { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tl-item .c i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.tl-item .c .proj { font-size: 12px; color: var(--slate-60); background: rgba(49,87,98,.07); padding: 2px 8px; border-radius: 6px; }
 .tl-item .m { margin-left: auto; color: var(--slate-60); font-size: 13px; font-variant-numeric: tabular-nums; }
-.empty { text-align: center; color: var(--slate-35); font-size: 13px; padding: 24px 0 12px; line-height: 1.9; }
+
+/* 复盘页 */
+.day-nav { display: flex; align-items: center; gap: 10px; padding-bottom: 18px; }
+.day-nav .d-str { font-size: 17px; font-weight: 700; }
+.day-nav button { width: 34px; height: 34px; border-radius: 17px; background: var(--card); border: 1px solid var(--line); color: var(--slate-60); font-size: 15px; line-height: 1; }
+.day-nav .today-tag { margin-left: auto; font-size: 12px; color: var(--slate-35); }
+.rev-field { margin-bottom: 12px; }
+.rev-field .rf-lab { display: flex; align-items: baseline; gap: 8px; padding: 0 4px 7px; }
+.rev-field .rf-lab .no { font-family: var(--sans); font-size: 12px; color: var(--orange); font-weight: 700; letter-spacing: .05em; }
+.rev-field .rf-lab .nm { font-size: 14.5px; font-weight: 600; }
+.rev-field .rf-lab .hint-t { font-size: 11.5px; color: var(--slate-35); }
+.rev-field textarea {
+  width: 100%; min-height: 84px; padding: 13px 14px; border: none; border-radius: 16px;
+  background: var(--card); font-size: 14.5px; line-height: 1.7; color: var(--slate);
+  font-family: inherit; resize: vertical; box-shadow: 0 1px 2px rgba(49,87,98,.05);
+}
+.rev-field textarea::placeholder { color: var(--slate-35); }
+.save-hint { text-align: right; font-size: 11.5px; color: var(--slate-35); padding: 2px 6px 0; height: 16px; }
+.auto-list { font-size: 13px; color: var(--slate-60); line-height: 2; padding: 2px 4px 10px; }
+.auto-list .ai { display: flex; gap: 8px; align-items: baseline; }
+.auto-list .ai .tm { color: var(--slate-35); font-size: 12px; font-variant-numeric: tabular-nums; flex: none; width: 40px; }
+.dev-hints { display: flex; flex-direction: column; gap: 6px; }
+.dev-hints .dh { font-size: 13px; line-height: 1.6; padding-left: 14px; position: relative; color: var(--slate-60); }
+.dev-hints .dh::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+.streak-chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--slate-60); }
+.streak-chip b { font-size: 19px; font-weight: 300; color: var(--orange); font-variant-numeric: tabular-nums; }
+
+/* 习惯 */
+.habit-row { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.habit-row:last-child { border-bottom: none; }
+.habit-row .cb {
+  width: 26px; height: 26px; border-radius: 9px; border: 1.5px solid var(--slate-35); flex: none;
+  display: flex; align-items: center; justify-content: center; transition: all .18s; color: transparent;
+}
+.habit-row.done .cb { background: var(--orange); border-color: var(--orange); color: #fff; }
+.habit-row .cb svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.habit-row .h-name { font-size: 14.5px; }
+.habit-row .h-meta { font-size: 11.5px; color: var(--slate-35); margin-top: 1px; }
+.habit-row .h-streak { margin-left: auto; font-size: 12px; color: var(--slate-60); font-variant-numeric: tabular-nums; flex: none; }
+.habit-row .h-streak b { font-weight: 600; color: var(--slate); }
+.habit-row .h-auto { font-size: 11px; color: var(--orange); background: var(--orange-soft); padding: 2px 8px; border-radius: 6px; margin-left: 8px; }
+.add-habit { display: flex; gap: 9px; margin-top: 12px; }
+.add-habit input, .add-habit select { flex: 1; padding: 10px 11px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; background: var(--card); color: var(--slate); font-family: inherit; min-width: 0; }
+.habit-del { font-size: 11.5px; color: var(--slate-35); padding: 4px 6px; }
+.habit-del:hover { color: #B4491F; }
+
+/* 目标页（v3：成果型目标） */
+.goal-cat .g-name {
+  flex: 1; min-width: 0; border: none; background: transparent;
+  font-size: 16.5px; font-weight: 700; color: var(--slate); font-family: inherit; padding: 2px 0;
+}
+.goal-cat .g-name:hover, .goal-cat .g-name:focus { border-bottom: 1px dashed var(--slate-35); }
+.g-done-btn {
+  flex: none; font-size: 12.5px; font-weight: 600; color: var(--orange);
+  border: 1px solid rgba(233,99,26,.35); border-radius: 10px; padding: 5px 12px;
+}
+.g-meta { display: flex; align-items: center; gap: 10px; padding: 10px 0 0; }
+.dl-wrap { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.dl-chip { font-size: 11.5px; padding: 3px 9px; border-radius: 7px; background: rgba(49,87,98,.07); color: var(--slate-60); flex: none; }
+.dl-chip.soon { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+.dl-chip.over { color: #fff; background: var(--orange); font-weight: 600; }
+.dl-chip.none { color: var(--slate-35); }
+.g-deadline { border: none; background: transparent; font-size: 11.5px; color: var(--slate-35); font-family: inherit; width: 108px; }
+.done-goal { display: flex; align-items: center; gap: 9px; padding: 8px 2px; font-size: 14px; color: var(--slate-60); }
+.done-goal .nm { font-weight: 600; color: var(--slate); text-decoration: line-through; text-decoration-color: var(--slate-35); }
+.done-goal button { margin-left: auto; font-size: 11.5px; color: var(--slate-35); padding: 3px 9px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* 目标页 */
+.goal-cat { margin-bottom: 12px; }
+.goal-cat .gc-head { display: flex; align-items: center; gap: 9px; }
+.goal-cat .gc-head i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.goal-cat .gc-head .nm { font-size: 15px; font-weight: 600; }
+.goal-cat .gc-head .act { font-size: 12px; color: var(--slate-60); }
+.stepper { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.stepper button { width: 30px; height: 30px; border-radius: 10px; color: var(--slate-60); font-size: 17px; line-height: 1; }
+.stepper button:active { background: rgba(49,87,98,.08); }
+.stepper .val { min-width: 34px; text-align: center; font-size: 17px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.gbar { height: 4px; border-radius: 2px; background: rgba(49,87,98,.10); margin: 12px 0 8px; overflow: hidden; }
+.gbar i { display: block; height: 100%; border-radius: 2px; background: var(--slate-35); transform-origin: left; transition: transform .4s; }
+.gbar.full i { background: var(--orange); }
+.goal-line { display: flex; align-items: baseline; font-size: 12.5px; color: var(--slate-60); font-variant-numeric: tabular-nums; }
+.goal-line b { font-size: 15px; font-weight: 400; color: var(--slate); }
+.goal-line .badge { margin-left: auto; font-size: 11px; padding: 3px 9px; border-radius: 7px; font-weight: 600; }
+.badge.behind { color: #B4491F; background: rgba(233, 99, 26, .10); }
+.badge.done { color: #fff; background: var(--orange); }
+.badge.nogoal { color: var(--slate-60); background: rgba(49, 87, 98, .08); }
+.proj-list { padding-top: 10px; }
+.proj-li { display: flex; align-items: center; gap: 9px; padding: 8px 0 0 22px; font-size: 13px; color: var(--slate-60); }
+.proj-li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--slate-35); flex: none; }
+.proj-li .n { margin-left: auto; font-variant-numeric: tabular-nums; }
+.proj-li .del { font-size: 11px; color: var(--slate-35); padding: 2px 6px; }
+.proj-li .del:hover { color: #B4491F; }
+.proj-add { display: flex; gap: 8px; padding: 10px 0 0 22px; }
+.proj-add input { flex: 1; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; background: transparent; color: var(--slate); font-family: inherit; min-width: 0; }
+.proj-add button { font-size: 12.5px; color: var(--orange); font-weight: 600; padding: 0 8px; }
+.period-summary { padding: 2px 4px 0; font-size: 13px; color: var(--slate-60); line-height: 1.8; }
+.period-summary b { color: var(--slate); font-variant-numeric: tabular-nums; }
+.period-summary .warn { color: #B4491F; }
 
 /* 设置页 */
 .field { padding: 16px 2px; border-bottom: 1px solid var(--line); }
@@ -176,28 +248,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-radius: 12px; background: var(--card); font-size: 15px; color: var(--slate);
   font-family: inherit; font-variant-numeric: tabular-nums;
 }
-.preset-row { display: flex; gap: 10px; margin-top: 10px; }
-.preset-chip {
-  flex: 1; text-align: center; padding: 11px 6px; border-radius: 14px;
-  background: var(--card); font-size: 13px; color: var(--slate-60);
-  border: 1px solid transparent;
-}
-.preset-chip b { display: block; font-size: 19px; font-weight: 300; color: var(--slate); font-variant-numeric: tabular-nums; margin-top: 2px; }
-.preset-chip.on { border-color: var(--orange); color: var(--slate); background: var(--orange-soft); }
-.preset-chip.on b { color: var(--orange); }
 .cat-edit { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .cat-edit .dot { width: 11px; height: 11px; border-radius: 4px; flex: none; }
 .cat-edit input { flex: 1; padding: 9px 11px; border: 1px solid transparent; border-radius: 10px; font-size: 14px; background: transparent; color: var(--slate); font-family: inherit; }
 .cat-edit input:hover, .cat-edit input:focus { border-color: var(--line); background: var(--card); }
 .cat-edit .del { font-size: 12px; color: var(--slate-35); padding: 6px; }
 .cat-edit .del:hover { color: #B4491F; }
+.arch-row { display: flex; align-items: center; gap: 9px; padding: 7px 2px; font-size: 13px; color: var(--slate-35); }
+.arch-row .nm { text-decoration: line-through; }
+.arch-row .restore { margin-left: auto; font-size: 12px; color: var(--slate-60); padding: 4px 10px; border: 1px solid var(--line); border-radius: 9px; }
 .add-row { display: flex; gap: 9px; margin-top: 10px; }
 .add-row select, .add-row input { flex: 1; padding: 10px 11px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; background: var(--card); color: var(--slate); font-family: inherit; min-width: 0; }
 .btn-line { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-.btn {
-  padding: 11px 19px; border-radius: 13px; font-size: 14px; font-weight: 500;
-  background: var(--card); border: 1px solid var(--line); color: var(--slate);
-}
+.btn { padding: 11px 19px; border-radius: 13px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); color: var(--slate); }
 .hint { font-size: 12px; color: var(--slate-35); margin-top: 10px; line-height: 1.7; }
 
 /* 记录对话框 */
@@ -221,10 +284,74 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-size: 15.5px; color: var(--slate); font-family: inherit; background: var(--paper);
 }
 .recog input:focus { border-color: var(--orange); outline: none; background: var(--card); }
+.recog select {
+  width: 100%; margin-top: 10px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 14px;
+  font-size: 14px; color: var(--slate); font-family: inherit; background: var(--paper); appearance: none;
+  -webkit-appearance: none;
+}
 .recog .r-actions { display: flex; gap: 10px; margin-top: 16px; }
 .recog .r-actions .btn { flex: 1; padding: 12px 0; text-align: center; }
 .recog .r-actions .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 .recog .r-hint { font-size: 11.5px; color: var(--slate-35); margin-top: 10px; text-align: center; }
+
+.g-mini {
+  flex: none; font-size: 12px; color: var(--slate-60);
+  border: 1px solid var(--line); border-radius: 9px; padding: 4px 10px; background: var(--card);
+}
+.g-mini.warn { color: #B4491F; border-color: rgba(233,99,26,.30); }
+.g-name-txt { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-card .pc-head { display: flex; align-items: center; gap: 8px; }
+.proj-card .pc-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.proj-card .pc-name { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-card .pc-meta { font-size: 12px; color: var(--slate-60); padding: 8px 0 0 18px; line-height: 1.7; }
+.proj-card .pc-meta .done-chip { color: var(--orange); font-weight: 600; }
+.proj-card .pc-steps { font-size: 12.5px; color: var(--slate-60); line-height: 1.7; padding: 8px 0 0 18px; white-space: pre-wrap; display: none; }
+.proj-card .pc-steps.open { display: block; }
+.pedit textarea {
+  width: 100%; min-height: 130px; padding: 12px 13px; border: 1.5px solid var(--line); border-radius: 13px;
+  font-size: 14px; line-height: 1.7; color: var(--slate); font-family: inherit; background: var(--paper); resize: vertical;
+}
+.pedit textarea:focus { border-color: var(--orange); outline: none; background: var(--card); }
+
+/* 项目编辑弹窗 */
+#pedit-mask, #gedit-mask {
+  position: fixed; inset: 0; background: rgba(49, 87, 98, .32); z-index: 40;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+#pedit-mask.show, #gedit-mask.show { display: flex; }
+.pedit {
+  width: 100%; max-width: 360px; background: var(--card); border-radius: 22px;
+  padding: 24px 22px 18px; box-shadow: 0 18px 50px rgba(49, 87, 98, .28);
+}
+.pedit .pe-t { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.pedit label { display: block; font-size: 12px; color: var(--slate-60); margin: 12px 0 5px; }
+.pedit input[type=text] {
+  width: 100%; padding: 12px 13px; border: 1.5px solid var(--line); border-radius: 13px;
+  font-size: 15px; color: var(--slate); font-family: inherit; background: var(--paper);
+}
+.pedit input[type=text]:focus { border-color: var(--orange); outline: none; background: var(--card); }
+.pedit select {
+  width: 100%; padding: 12px 13px; border: 1.5px solid var(--line); border-radius: 13px;
+  font-size: 14px; color: var(--slate); font-family: inherit; background: var(--paper);
+  appearance: none; -webkit-appearance: none;
+}
+.pedit .pe-actions { display: flex; gap: 10px; margin-top: 18px; }
+.pedit .pe-actions .btn { flex: 1; padding: 12px 0; text-align: center; }
+.pedit .pe-actions .btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+/* 合并对话框 */
+#merge-mask {
+  position: fixed; inset: 0; background: rgba(49, 87, 98, .32); z-index: 40;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+#merge-mask.show { display: flex; }
+.merge-box { width: 100%; max-width: 340px; background: var(--card); border-radius: 22px; padding: 22px 20px 16px; }
+.merge-box .m-t { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+.merge-box .m-d { font-size: 12.5px; color: var(--slate-60); line-height: 1.6; margin-bottom: 12px; }
+.merge-box .m-opts { display: flex; flex-direction: column; gap: 8px; }
+.merge-box .m-opt { text-align: left; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); font-size: 14px; }
+.merge-box .m-opt i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; }
+.merge-box .m-opt.arch { color: var(--slate-60); }
 
 /* toast */
 #toast {
@@ -235,9 +362,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 6px 18px rgba(49, 87, 98, .25);
 }
 #toast.show { opacity: 1; transform: translateX(-50%); }
-
 @media (max-width: 390px) {
-  .clock { font-size: 92px; }
+  .clock { font-size: 90px; }
   .seg button { padding: 8px 12px; font-size: 12px; }
 }
 </style>
@@ -251,23 +377,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       <div class="date"><span id="date-str"></span><small id="week-str"></small></div>
       <div class="today-line" id="today-brief"></div>
     </div>
-
     <div class="timer-stack">
       <div class="seg" id="seg">
         <button data-mode="short" class="on">短任务 <b>25</b></button>
         <button data-mode="long">长任务 <b>45</b></button>
         <button data-mode="custom">自定义</button>
       </div>
-
       <div class="clock-zone">
         <div class="phase-tag" id="phase-tag"></div>
         <div class="clock" id="clock">25<span class="colon">:</span>00</div>
         <div class="hairline" id="hairline"><i id="hairline-fill"></i></div>
         <div class="phase-note" id="phase-note"></div>
       </div>
-
       <div class="cat-row" id="cat-row"></div>
-
       <button class="main-btn" id="main-btn">开 始</button>
       <div class="sub-actions" id="sub-actions" style="display:none">
         <button class="sub-btn" id="btn-complete">提前完成并记录</button>
@@ -280,30 +402,111 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   <section class="page" id="page-stats">
     <div class="page-h">今日统计</div>
     <div class="page-sub" id="stats-sub"></div>
-
     <div class="stat-grid">
       <div class="card"><div class="stat-num" id="st-count">0<small>个</small></div><div class="stat-label">番茄</div></div>
       <div class="card"><div class="stat-num" id="st-mins">0<small>分钟</small></div><div class="stat-label">专注时长</div></div>
     </div>
-
     <div class="sec-title">分类分布</div>
     <div class="card donut-wrap">
       <canvas id="donut" width="272" height="272"></canvas>
       <div class="legend" id="legend"></div>
     </div>
-
     <div class="sec-title">最近七天</div>
     <div class="card"><div class="week-wrap" id="week"></div></div>
-
     <div class="sec-title">时间轴</div>
     <div class="card" id="timeline"></div>
+  </section>
+
+  <!-- ═══ 复盘 ═══ -->
+  <section class="page" id="page-review">
+    <div class="day-nav">
+      <button id="rev-prev">‹</button>
+      <span class="d-str" id="rev-date"></span>
+      <button id="rev-next">›</button>
+      <span class="streak-chip" id="rev-streak"></span>
+    </div>
+
+    <div class="card" id="rev-habits-card">
+      <div style="font-size:14.5px;font-weight:600;padding:0 2px 4px">习惯打卡</div>
+      <div id="habit-list"></div>
+    </div>
+
+    <div class="sec-title">今天的番茄</div>
+    <div class="card"><div class="auto-list" id="rev-auto"></div></div>
+
+    <div class="sec-title" id="dev-title" style="display:none">本周对齐提示</div>
+    <div class="card" id="dev-card" style="display:none"><div class="dev-hints" id="dev-list"></div></div>
+
+    <div class="sec-title" id="glog-title" style="display:none">目标动态</div>
+    <div class="card" id="glog-card" style="display:none"><div class="dev-hints" id="glog-list"></div></div>
+
+    <div class="sec-title">复盘四栏</div>
+    <div class="rev-field">
+      <div class="rf-lab"><span class="no">01</span><span class="nm">今日完成</span></div>
+      <textarea id="rf-done" placeholder="完成了什么？左上方的番茄记录可以参考"></textarea>
+    </div>
+    <div class="rev-field">
+      <div class="rf-lab"><span class="no">02</span><span class="nm">未完成部分</span></div>
+      <textarea id="rf-undone" placeholder="哪些计划了但没做？"></textarea>
+    </div>
+    <div class="rev-field">
+      <div class="rf-lab"><span class="no">03</span><span class="nm">需要调整</span><span class="hint-t">本周对齐提示会出现在上方</span></div>
+      <textarea id="rf-adjust" placeholder="时间安排、目标、方法，哪里要改？"></textarea>
+    </div>
+    <div class="rev-field">
+      <div class="rf-lab"><span class="no">04</span><span class="nm">感恩</span></div>
+      <textarea id="rf-thanks" placeholder="今天值得感谢的事"></textarea>
+    </div>
+    <div class="save-hint" id="rev-savehint"></div>
+  </section>
+
+  <!-- ═══ 目标 ═══ -->
+  <section class="page" id="page-goals">
+    <div class="page-h">目标与项目</div>
+    <div class="page-sub" id="goals-sub"></div>
+    <div id="goal-list"></div>
+
+    <div class="sec-title">添加目标</div>
+    <div class="card">
+      <input type="text" id="new-goal-name" placeholder="想要达成什么？如：减重 5 斤" maxlength="24" style="width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--paper);color:var(--slate);font-family:inherit">
+      <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+        <input type="date" id="new-goal-deadline" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+        <input type="number" id="new-goal-weekly" placeholder="每周番茄" min="0" max="50" inputmode="numeric" style="width:104px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+      </div>
+      <button class="btn" id="btn-add-goal" style="margin-top:12px;width:100%;background:var(--orange);border-color:var(--orange);color:#fff">添加目标</button>
+    </div>
+
+    <div class="sec-title">未挂靠目标的项目</div>
+    <div class="card" id="unlinked-projects"></div>
+
+    <div class="card" style="margin-top:12px"><div class="period-summary" id="goal-summary"></div></div>
+  </section>
+
+  <!-- ═══ 项目 ═══ -->
+  <section class="page" id="page-projects">
+    <div class="page-h">项目</div>
+    <div class="page-sub" id="proj-sub"></div>
+    <div id="proj-list"></div>
+    <div class="sec-title">已完成</div>
+    <div id="proj-done"></div>
+    <div class="card" style="margin-top:12px">
+      <div style="font-size:14.5px;font-weight:600;padding-bottom:6px">新项目</div>
+      <div class="proj-add" style="padding:0">
+        <input type="text" id="np-name" placeholder="项目名称" maxlength="16">
+        <select id="np-cat"></select>
+      </div>
+      <div class="proj-add" style="padding:8px 0 0">
+        <select id="np-goal"></select>
+        <input type="date" id="np-deadline" title="项目截止时间（可不填）">
+      </div>
+      <button class="btn" id="btn-add-np2" style="margin-top:12px;width:100%;background:var(--orange);border-color:var(--orange);color:#fff">添加项目</button>
+    </div>
   </section>
 
   <!-- ═══ 设置 ═══ -->
   <section class="page" id="page-settings">
     <div class="page-h">设置</div>
-    <div class="page-sub">时长、分类与数据</div>
-
+    <div class="page-sub">时长、分类、习惯与数据</div>
     <div class="card">
       <div class="field">
         <div class="lab">自定义时长</div>
@@ -315,9 +518,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         </div>
       </div>
       <div class="field">
+        <div class="lab">习惯</div>
+        <div class="desc">关联分类的习惯，当天该分类番茄数达标会自动打卡</div>
+        <div id="habit-manage"></div>
+        <div class="add-habit">
+          <input type="text" id="new-habit" placeholder="新习惯，如：阅读" maxlength="12">
+          <select id="new-habit-cat"></select>
+          <button class="btn" id="btn-add-habit">添加</button>
+        </div>
+      </div>
+      <div class="field">
         <div class="lab">分类</div>
-        <div class="desc">番茄钟的归属类别，目标和对齐分析都建立在类别上</div>
+        <div class="desc">改名字、换颜色随时都行；删除有历史的分类时可合并或归档，统计不会断</div>
         <div id="cat-list"></div>
+        <div id="arch-list"></div>
         <div class="add-row">
           <input type="text" id="new-cat" placeholder="新分类名称" maxlength="10">
           <select id="new-cat-color"></select>
@@ -334,7 +548,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       </div>
       <div class="field">
         <div class="lab">云同步（即将启用）</div>
-        <div class="desc">第二期接入 Supabase 后，在此填入地址与密钥即可三端同步。当前数据保存在本机浏览器中。</div>
+        <div class="desc">接入 Supabase 后，在此填入地址与密钥即可三端同步。当前数据保存在本机浏览器中。</div>
       </div>
     </div>
   </section>
@@ -348,6 +562,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     </button>
     <button class="tab" data-page="stats">
       <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>统计
+    </button>
+    <button class="tab" data-page="review" id="tab-review">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16v14l-4 4H4zM8 9h8M8 13h5"/><path d="M16 18v4l4-4z" transform="translate(-4,-4) scale(1)"/></svg>复盘
+    </button>
+    <button class="tab" data-page="goals">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>目标
+    </button>
+    <button class="tab" data-page="projects">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7 13h10"/></svg>项目
     </button>
     <button class="tab" data-page="settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>设置
@@ -363,6 +586,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="r-head"><span class="cat-dot" id="recog-dot"></span><span id="recog-title">番茄完成</span></div>
     <div class="r-sub" id="recog-sub"></div>
     <input type="text" id="recog-input" placeholder="刚才做了什么？" maxlength="40" autocomplete="off">
+    <select id="recog-project" style="display:none"></select>
     <div class="r-actions">
       <button class="btn" id="recog-skip">不写了</button>
       <button class="btn primary" id="recog-save">记下来</button>
@@ -371,9 +595,60 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   </div>
 </div>
 
+<!-- ═══ 项目编辑对话框 ═══ -->
+<div id="pedit-mask">
+  <div class="pedit" role="dialog" aria-label="编辑项目">
+    <div class="pe-t">编辑项目</div>
+    <label>名称</label>
+    <input type="text" id="pe-name" maxlength="16">
+    <label>分类（用于统计）</label>
+    <select id="pe-cat"></select>
+    <label>挂靠目标</label>
+    <select id="pe-goal"></select>
+    <label>项目截止时间（可不填）</label>
+    <input type="date" id="pe-deadline" style="width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+    <label>大致步骤与流程</label>
+    <textarea id="pe-steps" placeholder="1. …&#10;2. …&#10;想到什么写什么，随时回来改"></textarea>
+    <div class="pe-actions">
+      <button class="btn" id="pe-cancel">取消</button>
+      <button class="btn primary" id="pe-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 目标编辑对话框 ═══ -->
+<div id="gedit-mask">
+  <div class="pedit" role="dialog" aria-label="编辑目标">
+    <div class="pe-t">编辑目标</div>
+    <label>目标名称</label>
+    <input type="text" id="ge-name" maxlength="24">
+    <label>截止日期（可不填）</label>
+    <input type="date" id="ge-deadline" style="width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+    <label>每周节奏（番茄数，0 = 不设）</label>
+    <input type="number" id="ge-weekly" min="0" max="50" inputmode="numeric" style="width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+    <div class="pe-actions">
+      <button class="btn" id="ge-cancel">取消</button>
+      <button class="btn primary" id="ge-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 分类合并对话框 ═══ -->
+<div id="merge-mask">
+  <div class="merge-box">
+    <div class="m-t" id="merge-title">删除分类</div>
+    <div class="m-d" id="merge-desc"></div>
+    <div class="m-opts" id="merge-opts"></div>
+  </div>
+</div>
+
 <script>
-/* ═══════════ 数据层 ═══════════ */
-const STORE_KEY = 'pomodoro.v1';
+/* ═══════════════════════════════════════════
+   数据层 v2 —— 模块化、带版本迁移
+   规则：只认 ID；删除即归档（可选合并）；统计现算；周月报表读快照
+   ═══════════════════════════════════════════ */
+const KEY_V2 = 'pomodoro.v2';
+const KEY_V1 = 'pomodoro.v1';
 const PALETTE = ['#E9631A', '#315762', '#B4491F', '#6E93A0', '#D98E4A', '#4A7A6E', '#8A5A83', '#C07A6A'];
 const PRESETS = {
   short: { label: '短任务', focus: 25, rest: 5 },
@@ -382,50 +657,193 @@ const PRESETS = {
 };
 
 const defaults = () => ({
-  mode: 'short',
-  customFocus: 35, customRest: 8,
+  version: 3,
+  mode: 'short', customFocus: 35, customRest: 8,
   cats: [
-    { id: 'c1', name: '设计', color: '#E9631A' },
-    { id: 'c2', name: '学习', color: '#315762' },
-    { id: 'c3', name: '求职', color: '#D98E4A' },
-    { id: 'c4', name: '生活', color: '#6E93A0' },
+    { id: 'c1', name: '设计', color: '#E9631A', archived: false },
+    { id: 'c2', name: '学习', color: '#315762', archived: false },
+    { id: 'c3', name: '求职', color: '#D98E4A', archived: false },
+    { id: 'c4', name: '生活', color: '#6E93A0', archived: false },
   ],
+  projects: [],            // {id, name, catId, goalId|null, archived, doneDate:'YYYY-MM-DD'|null, deadline:'YYYY-MM-DD'|null, steps:''}
+  goals: [],               // {id, name, deadline, weekly, done, created, deletedAt: ms|null}  deletedAt 非空=软删除，30天后清理
+  goalsLog: [],            // {ts, act:'create'|'rename'|'edit'|'delete'|'achieve'|'restore', name, goalId}
+  habits: [],              // {id, name, catId|null, n}
+  habitLogs: {},           // {dayKey: {habitId: true}}
+  reviews: {},             // {dayKey: {done, undone, adjust, thanks, ts}}
+  snapshots: {},           // 周月报快照
   lastCatId: null,
-  sessions: []   // {id, catId, start(ms), dur(min), focus(min)}
+  lastProjByCat: {},       // {catId: projectId}
+  sessions: [],            // {id, catId, projectId|null, start, dur, focus, note}
 });
 
-let db;
+let db, memOnly = false;
 function load() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    db = raw ? Object.assign(defaults(), JSON.parse(raw)) : defaults();
-  } catch (e) { db = defaults(); }
+    const raw2 = localStorage.getItem(KEY_V2);
+    if (raw2) { db = migrate(Object.assign(defaults(), JSON.parse(raw2))); return; }
+    const raw1 = localStorage.getItem(KEY_V1);
+    if (raw1) {
+      const old = JSON.parse(raw1);
+      db = defaults();
+      db.mode = old.mode || 'short';
+      db.customFocus = old.customFocus || 35; db.customRest = old.customRest || 8;
+      db.cats = (old.cats || []).map(c => ({ ...c, archived: false }));
+      db.sessions = (old.sessions || []).map(s => ({ ...s, projectId: s.projectId || null }));
+      db.lastCatId = old.lastCatId || null;
+      save();
+      try { localStorage.removeItem(KEY_V1); } catch (e) {}
+      return;
+    }
+  } catch (e) { /* 预览环境等 */ }
+  db = defaults();
 }
-let memOnly = false;
+function migrate(d) {
+  if (d.version >= 3) return d;
+  if (d.version === 2) {
+    /* v2→v3：旧的"分类周/月配额"转成成果型目标（每个有周配额的分类生成一个同名目标，项目解挂 */
+    const gid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    d.goals = (d.goals || []).filter(g => g.week > 0).map(g => {
+      const c = (d.cats || []).find(x => x.id === g.catId);
+      return { id: gid(), name: c ? c.name + '（节奏迁移）' : '目标', deadline: null, weekly: g.week, done: false, created: Date.now(), deletedAt: null };
+    });
+    d.projects = (d.projects || []).map(p => ({ ...p, goalId: p.goalId || null, doneDate: p.doneDate || null, deadline: p.deadline || null, steps: p.steps || '' }));
+    d.goalsLog = [];
+    d.version = 3;
+    return d;
+  }
+  return Object.assign(defaults(), d, { version: 3 });
+}
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  try { localStorage.setItem(KEY_V2, JSON.stringify(db)); }
   catch (e) { memOnly = true; }
 }
-load();
 function preset() {
   if (db.mode === 'custom') return { label: '自定义', focus: db.customFocus, rest: db.customRest };
   return PRESETS[db.mode] || PRESETS.short;
 }
+load();
 
-/* ═══════════ 工具 ═══════════ */
+/* ═══ 工具与时间 key ═══ */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const dayKeyOf = (y, m, d) => `${y}-${pad(m+1)}-${pad(d)}`;
 const WEEK_CN = ['日', '一', '二', '三', '四', '五', '六'];
+function weekStart(ts) { const d = new Date(ts); const off = (d.getDay() + 6) % 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - off); return d; }
+function weekKey(ts) { const d = weekStart(ts); return 'W' + dayKey(d.getTime()); }
+function monthKey(ts) { const d = new Date(ts); return 'M' + d.getFullYear() + '-' + pad(d.getMonth()+1); }
+function periodKey(ts, period) { return period === 'week' ? weekKey(ts) : monthKey(ts); }
+function periodRange(ts, period) {
+  if (period === 'week') { const s = weekStart(ts); const e = new Date(s); e.setDate(e.getDate() + 7); return [s.getTime(), e.getTime()]; }
+  const s = new Date(ts); s.setDate(1); s.setHours(0,0,0,0);
+  const e = new Date(s); e.setMonth(e.getMonth() + 1);
+  return [s.getTime(), e.getTime()];
+}
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
 }
-const catById = id => db.cats.find(c => c.id === id);
-function todaySessions() { const k = dayKey(Date.now()); return db.sessions.filter(s => dayKey(s.start) === k); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const liveCats = () => db.cats.filter(c => !c.archived);
+const catById = id => db.cats.find(c => c.id === id);
+const projById = id => db.projects.find(p => p.id === id);
+const liveProjectsByCat = catId => db.projects.filter(p => p.catId === catId && !p.archived);
+const goalById = id => db.goals.find(g => g.id === id);
+const liveGoals = () => db.goals.filter(g => !g.done && !g.deletedAt);
+const doneGoals = () => db.goals.filter(g => g.done && !g.deletedAt);
+const SOFT_DELETE_DAYS = 30;
+function logGoal(act, g) { db.goalsLog.push({ ts: Date.now(), act, name: g.name, goalId: g.id }); if (db.goalsLog.length > 200) db.goalsLog.shift(); }
+function purgeDeletedGoals() {
+  const cut = Date.now() - SOFT_DELETE_DAYS * 86400000;
+  db.goals.forEach(g => { if (g.deletedAt && g.deletedAt < cut) {
+    db.projects.forEach(p => { if (p.goalId === g.id) p.goalId = null; });
+  } });
+  db.goals = db.goals.filter(g => !(g.deletedAt && g.deletedAt < cut));
+}
+function todaySessions() { const k = dayKey(Date.now()); return db.sessions.filter(s => dayKey(s.start) === k); }
+function sessionsIn(ts, period) {
+  const [a, b] = periodRange(ts, period);
+  return db.sessions.filter(s => s.start >= a && s.start < b);
+}
+function projWeekCount(projId, ts) {
+  return sessionsIn(ts, 'week').filter(s => s.projectId === projId).length;
+}
+function goalWeekActual(goalId, ts) {
+  const ids = new Set(db.projects.filter(p => p.goalId === goalId).map(p => p.id));
+  return sessionsIn(ts, 'week').filter(s => ids.has(s.projectId)).length;
+}
 
-/* ═══════════ 计时器 ═══════════ */
+/* ═══ 对齐：偏差计算（复盘页与目标页共用）——目标 → 项目 → 投入 ═══ */
+function deviations(ts) {
+  const out = [];
+  liveGoals().forEach(g => {
+    const a = goalWeekActual(g.id, ts);
+    if (g.weekly > 0 && a < g.weekly) out.push({ kind: 'behind', text: `目标「${g.name}」本周还差 ${g.weekly - a} 个番茄` });
+    if (g.weekly > 0 && a >= g.weekly) out.push({ kind: 'done', text: `目标「${g.name}」本周节奏已达成 🍅` });
+  });
+  db.projects.filter(p => !p.archived && !p.goalId).forEach(p => {
+    const n = projWeekCount(p.id, ts);
+    if (n >= 3) out.push({ kind: 'nogoal', text: `项目「${p.name}」本周投了 ${n} 个番茄，但没挂靠任何目标——它在为你的什么服务？` });
+  });
+  const week = sessionsIn(ts, 'week');
+  const withProj = week.filter(s => s.projectId).length;
+  if (week.length >= 4 && withProj < week.length / 2) {
+    out.push({ kind: 'loose', text: `本周 ${week.length} 个番茄里只有 ${withProj} 个挂在项目上，时间都流到哪了？` });
+  }
+  return out;
+}
+
+/* ═══ 习惯 ═══ */
+function habitState(h, k) {
+  const logs = db.habitLogs[k] || {};
+  if (logs[h.id]) return 'done';
+  if (h.catId && h.n) {
+    const c = catById(h.catId);
+    if (c && !c.archived) {
+      const cnt = db.sessions.filter(s => s.catId === h.catId && dayKey(s.start) === k).length;
+      if (cnt >= h.n) return 'auto';
+    }
+  }
+  return '';
+}
+function habitStreak(h) {
+  let n = 0; const d = new Date(); d.setHours(0,0,0,0);
+  for (;;) {
+    const k = dayKey(d.getTime());
+    const st = habitState(h, k);
+    if (st === 'done' || st === 'auto') n++;
+    else if (n > 0 || k !== dayKey(Date.now())) break;
+    else if (k === dayKey(Date.now())) { d.setDate(d.getDate() - 1); continue; }
+    if (n > 366) break;
+    d.setDate(d.getDate() - 1);
+    if (n > 0 && habitState(h, dayKey(d.getTime())) === '' ) break;
+  }
+  return n;
+}
+function toggleHabit(h, k) {
+  const logs = db.habitLogs[k] = db.habitLogs[k] || {};
+  if (logs[h.id]) delete logs[h.id]; else logs[h.id] = true;
+  save();
+}
+function reviewStreak() {
+  let n = 0; const d = new Date(); d.setHours(0,0,0,0);
+  const today = dayKey(Date.now());
+  for (;;) {
+    const k = dayKey(d.getTime());
+    const r = db.reviews[k];
+    const filled = r && (r.done || r.undone || r.adjust || r.thanks);
+    if (filled) n++;
+    else if (k !== today) break;
+    d.setDate(d.getDate() - 1);
+    if (n > 366) break;
+  }
+  return n;
+}
+
+/* ═══════════════════════════════════════════
+   计时器
+   ═══════════════════════════════════════════ */
 const T = { phase: 'idle', catId: null, endAt: 0, total: 0, remain: 0, tick: null, startAt: 0, focusTotal: 0 };
 const fill = $('#hairline-fill');
 function setClock(sec) {
@@ -434,14 +852,12 @@ function setClock(sec) {
   document.title = (T.phase === 'idle') ? '番茄钟' : `${pad(m)}:${pad(s)} · 番茄钟`;
 }
 function setFill(ratio) { fill.style.transform = `scaleX(${ratio})`; }
-
 function renderTimer() {
   const btn = $('#main-btn'), sub = $('#sub-actions'), tag = $('#phase-tag'),
         note = $('#phase-note'), clock = $('#clock'), hl = $('#hairline');
   const resting = T.phase === 'rest' || T.phase === 'rest-paused';
   clock.classList.toggle('resting', resting);
   hl.classList.toggle('resting', resting);
-  const catName = T.catId && catById(T.catId) ? catById(T.catId).name : '';
   if (T.phase === 'idle') {
     const p = preset();
     btn.textContent = '开 始'; btn.className = 'main-btn';
@@ -454,7 +870,7 @@ function renderTimer() {
     btn.className = 'main-btn' + (T.phase === 'focus' ? ' running' : ' paused');
     sub.style.display = 'flex';
     const c = catById(T.catId);
-    tag.innerHTML = (c ? `<span class="cat-dot" style="background:${c.color}"></span>${c.name}` : '') ;
+    tag.innerHTML = c ? `<span class="cat-dot" style="background:${c.color}"></span>${c.name}` : '';
     note.textContent = T.phase === 'paused' ? '已暂停' : `目标 ${Math.round(T.total/60)} 分钟`;
   } else {
     btn.textContent = T.phase === 'rest' ? '跳过休息' : '继 续';
@@ -466,11 +882,8 @@ function renderTimer() {
 }
 function renderSeg() {
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === db.mode));
-  document.querySelector('#seg button[data-mode=custom] b, #seg button[data-mode=custom]');
-  const customBtn = document.querySelector('#seg [data-mode=custom]');
-  customBtn.innerHTML = db.mode === 'custom' ? `自定义 <b>${db.customFocus}</b>` : '自定义';
+  document.querySelector('#seg [data-mode=custom]').innerHTML = db.mode === 'custom' ? `自定义 <b>${db.customFocus}</b>` : '自定义';
 }
-
 function startFocus(catId, minutes) {
   const p = preset();
   T.phase = 'focus'; T.catId = catId;
@@ -488,8 +901,7 @@ function startRest(restMin) {
 }
 function loop() {
   T.remain = Math.max(0, Math.round((T.endAt - Date.now()) / 1000));
-  setClock(T.remain);
-  setFill(T.remain / T.total);
+  setClock(T.remain); setFill(T.remain / T.total);
   if (T.remain <= 0) {
     clearInterval(T.tick);
     if (T.phase === 'focus') {
@@ -503,34 +915,11 @@ function loop() {
 }
 function recordSession(minOverride) {
   const spent = minOverride || Math.max(1, Math.round((Date.now() - T.startAt) / 60000));
-  const s = { id: uid(), catId: T.catId, start: T.startAt, dur: spent, focus: Math.round(T.focusTotal / 60), note: '' };
+  const s = { id: uid(), catId: T.catId, projectId: null, start: T.startAt, dur: spent, focus: Math.round(T.focusTotal / 60), note: '' };
   db.sessions.push(s); save(); renderTodayBrief();
   if ($('#page-stats').classList.contains('on')) renderStats();
   return s;
 }
-
-/* 完成记录对话框：番茄完成后顺势写下刚才做了什么 */
-let recogSession = null;
-function showRecog(s) {
-  recogSession = s;
-  const c = catById(s.catId);
-  $('#recog-dot').style.background = c ? c.color : '#999';
-  $('#recog-title').textContent = c ? c.name + ' · 完成' : '番茄完成';
-  $('#recog-sub').textContent = `专注 ${s.dur} 分钟`;
-  const inp = $('#recog-input'); inp.value = '';
-  $('#recog-mask').classList.add('show');
-  setTimeout(() => inp.focus(), 120);
-}
-function closeRecog() { $('#recog-mask').classList.remove('show'); recogSession = null; }
-$('#recog-save').addEventListener('click', () => {
-  const v = $('#recog-input').value.trim();
-  if (recogSession) { recogSession.note = v; save(); }
-  if ($('#page-stats').classList.contains('on')) renderStats();
-  closeRecog(); toast(v ? '已记下' : '已记录');
-});
-$('#recog-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('#recog-save').click(); });
-$('#recog-skip').addEventListener('click', closeRecog);
-$('#recog-mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeRecog(); });
 function chime() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -545,10 +934,9 @@ function chime() {
     });
   } catch (e) {}
 }
-
 $('#main-btn').addEventListener('click', () => {
   if (T.phase === 'idle') {
-    T.catId = db.lastCatId && catById(db.lastCatId) ? db.lastCatId : (db.cats[0] && db.cats[0].id);
+    T.catId = db.lastCatId && catById(db.lastCatId) && !catById(db.lastCatId).archived ? db.lastCatId : (liveCats()[0] && liveCats()[0].id);
     if (!T.catId) { toast('请先在设置里添加一个分类'); return; }
     startFocus(T.catId);
   } else if (T.phase === 'focus') { clearInterval(T.tick); T.phase = 'paused'; renderTimer(); }
@@ -577,11 +965,11 @@ window.addEventListener('beforeunload', e => {
   if (T.phase === 'focus' || T.phase === 'paused') { e.preventDefault(); e.returnValue = ''; }
 });
 
-/* ═══════════ 分类选择 ═══════════ */
+/* 分类选择 */
 function renderCats() {
   const row = $('#cat-row');
-  const sel = T.catId || db.lastCatId || (db.cats[0] && db.cats[0].id);
-  row.innerHTML = db.cats.map(c => `
+  const sel = T.catId || db.lastCatId || (liveCats()[0] && liveCats()[0].id);
+  row.innerHTML = liveCats().map(c => `
     <button class="chip ${c.id === sel ? 'on' : ''}" data-cat="${c.id}" style="--cat:${c.color}">
       <span class="dot"></span>${c.name}
     </button>`).join('') || '<span class="empty">先去设置添加分类</span>';
@@ -589,8 +977,6 @@ function renderCats() {
     T.catId = b.dataset.cat; db.lastCatId = T.catId; save(); renderCats();
   }));
 }
-
-/* ═══════════ 今日概览 ═══════════ */
 function renderTodayBrief() {
   const ss = todaySessions();
   const mins = ss.reduce((a, s) => a + s.dur, 0);
@@ -602,7 +988,48 @@ function renderTopDate() {
   $('#week-str').textContent = `周${WEEK_CN[d.getDay()]}`;
 }
 
-/* ═══════════ 统计页 ═══════════ */
+/* ═══════════════════════════════════════════
+   完成记录对话框（含项目挂靠）
+   ═══════════════════════════════════════════ */
+let recogSession = null;
+function showRecog(s) {
+  recogSession = s;
+  const c = catById(s.catId);
+  $('#recog-dot').style.background = c ? c.color : '#999';
+  $('#recog-title').textContent = c ? c.name + ' · 完成' : '番茄完成';
+  $('#recog-sub').textContent = `专注 ${s.dur} 分钟`;
+  const inp = $('#recog-input'); inp.value = '';
+  const sel = $('#recog-project');
+  const projs = liveProjectsByCat(s.catId);
+  if (projs.length) {
+    sel.style.display = 'block';
+    const last = db.lastProjByCat[s.catId];
+    sel.innerHTML = `<option value="">不挂项目</option>` + projs.map(p =>
+      `<option value="${p.id}" ${p.id === last ? 'selected' : ''}>项目 · ${p.name}</option>`).join('');
+  } else { sel.style.display = 'none'; sel.innerHTML = ''; }
+  $('#recog-mask').classList.add('show');
+  setTimeout(() => inp.focus(), 120);
+}
+function closeRecog() { $('#recog-mask').classList.remove('show'); recogSession = null; }
+$('#recog-save').addEventListener('click', () => {
+  const v = $('#recog-input').value.trim();
+  const proj = $('#recog-project').value;
+  if (recogSession) {
+    recogSession.note = v;
+    recogSession.projectId = proj || null;
+    if (proj) db.lastProjByCat[recogSession.catId] = proj;
+    save();
+  }
+  if ($('#page-stats').classList.contains('on')) renderStats();
+  closeRecog(); toast(v ? '已记下' : '已记录');
+});
+$('#recog-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('#recog-save').click(); });
+$('#recog-skip').addEventListener('click', closeRecog);
+$('#recog-mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeRecog(); });
+
+/* ═══════════════════════════════════════════
+   统计页
+   ═══════════════════════════════════════════ */
 function renderStats() {
   const ss = todaySessions();
   const mins = ss.reduce((a, s) => a + s.dur, 0);
@@ -647,20 +1074,410 @@ function renderStats() {
 
   const sorted = [...ss].sort((a, b) => b.start - a.start);
   $('#timeline').innerHTML = sorted.length ? sorted.map(s => {
-    const c = catById(s.catId), d = new Date(s.start);
+    const c = catById(s.catId), d = new Date(s.start), p = s.projectId && projById(s.projectId);
     return `<div class="tl-item">
       <span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-      <span class="c"><i style="background:${c ? c.color : '#999'}"></i>${c ? c.name : '已删除'}${s.note ? ` · ${s.note}` : ''}</span>
+      <span class="c"><i style="background:${c ? c.color : '#999'}"></i>${c ? c.name : '已删除'}${p ? `<span class="proj">${p.name}</span>` : ''}${s.note ? ` · ${s.note}` : ''}</span>
       <span class="m">${s.dur} 分钟</span>
     </div>`;
   }).join('') : '<div class="empty">时间轴空空的</div>';
 }
 
-/* ═══════════ 设置页 ═══════════ */
+/* ═══════════════════════════════════════════
+   复盘页
+   ═══════════════════════════════════════════ */
+let revDate = new Date(); revDate.setHours(12, 0, 0, 0);
+let revSaveTimer = null;
+function revKey() { return dayKey(revDate.getTime()); }
+function isFuture(k) { return k > dayKey(Date.now()); }
+function renderReview() {
+  const k = revKey();
+  const d = revDate;
+  $('#rev-date').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日${k === dayKey(Date.now()) ? ' · 今天' : ''}`;
+  $('#rev-next').style.visibility = isFuture(dayKeyOf(d.getFullYear(), d.getMonth(), d.getDate() + 1)) ? 'hidden' : 'visible';
+  const streak = reviewStreak();
+  $('#rev-streak').innerHTML = streak > 0 ? `连续复盘 <b>${streak}</b> 天` : '';
+
+  const r = db.reviews[k] || {};
+  $('#rf-done').value = r.done || '';
+  $('#rf-undone').value = r.undone || '';
+  $('#rf-adjust').value = r.adjust || '';
+  $('#rf-thanks').value = r.thanks || '';
+
+  const ss = db.sessions.filter(s => dayKey(s.start) === k).sort((a, b) => a.start - b.start);
+  $('#rev-auto').innerHTML = ss.length ? ss.map(s => {
+    const c = catById(s.catId), p = s.projectId && projById(s.projectId);
+    const dd = new Date(s.start);
+    return `<div class="ai"><span class="tm">${pad(dd.getHours())}:${pad(dd.getMinutes())}</span><span>${c ? c.name : '已删除'}${p ? ` · ${p.name}` : ''}${s.note ? ` · ${s.note}` : ''}（${s.dur}分）</span></div>`;
+  }).join('') : '<div class="empty">这一天没有番茄记录</div>';
+
+  renderHabits(k);
+
+  const devs = deviations(k === dayKey(Date.now()) ? Date.now() : revDate.getTime());
+  const meaningful = devs.filter(x => x.kind !== 'done');
+  $('#dev-title').style.display = meaningful.length ? '' : 'none';
+  $('#dev-card').style.display = meaningful.length ? '' : 'none';
+  $('#dev-list').innerHTML = meaningful.map(x => `<div class="dh">${x.text}</div>`).join('');
+
+  /* 目标动态（本周） */
+  const ACT = { create: '立下', rename: '改名', edit: '调整', delete: '删除', achieve: '达成', restore: '恢复' };
+  const wkStart = periodRange(Date.now(), 'week')[0];
+  const weekLog = db.goalsLog.filter(l => l.ts >= wkStart);
+  $('#glog-title').style.display = weekLog.length ? '' : 'none';
+  $('#glog-card').style.display = weekLog.length ? '' : 'none';
+  $('#glog-list').innerHTML = weekLog.slice(-8).reverse().map(l => {
+    const d = new Date(l.ts);
+    return `<div class="dh">${d.getMonth() + 1}/${d.getDate()} 「${l.name}」${ACT[l.act] || l.act}</div>`;
+  }).join('');
+}
+function saveReviewField() {
+  const k = revKey();
+  const r = db.reviews[k] = db.reviews[k] || {};
+  r.done = $('#rf-done').value; r.undone = $('#rf-undone').value;
+  r.adjust = $('#rf-adjust').value; r.thanks = $('#rf-thanks').value;
+  r.ts = Date.now(); save();
+  $('#rev-savehint').textContent = '已保存';
+  clearTimeout(revSaveTimer);
+  revSaveTimer = setTimeout(() => { $('#rev-savehint').textContent = ''; }, 1600);
+  const streak = reviewStreak();
+  $('#rev-streak').innerHTML = streak > 0 ? `连续复盘 <b>${streak}</b> 天` : '';
+}
+['#rf-done', '#rf-undone', '#rf-adjust', '#rf-thanks'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    clearTimeout(revSaveTimer);
+    revSaveTimer = setTimeout(saveReviewField, 700);
+  });
+});
+$('#rev-prev').addEventListener('click', () => { revDate.setDate(revDate.getDate() - 1); renderReview(); });
+$('#rev-next').addEventListener('click', () => {
+  const nk = dayKeyOf(revDate.getFullYear(), revDate.getMonth(), revDate.getDate() + 1);
+  if (!isFuture(nk)) { revDate.setDate(revDate.getDate() + 1); renderReview(); }
+});
+
+/* 习惯渲染（复盘页打卡 + 设置页管理） */
+function renderHabits(k) {
+  const box = $('#habit-list');
+  if (!db.habits.length) {
+    box.innerHTML = '<div class="empty">还没有习惯<br>去设置里添加，比如"阅读"</div>';
+    return;
+  }
+  box.innerHTML = db.habits.map(h => {
+    const st = habitState(h, k);
+    const c = h.catId && catById(h.catId);
+    const meta = c ? `关联 ${c.name} · 满 ${h.n} 个自动打卡` : '手动打卡';
+    return `<div class="habit-row ${st ? 'done' : ''}" data-h="${h.id}">
+      <button class="cb" aria-label="打卡">${st ? '<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg>' : ''}</button>
+      <div><div class="h-name">${h.name}${st === 'auto' ? '<span class="h-auto">自动</span>' : ''}</div><div class="h-meta">${meta}</div></div>
+      <span class="h-streak">连 <b>${habitStreak(h)}</b> 天</span>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.habit-row').forEach(row => row.querySelector('.cb').addEventListener('click', () => {
+    const h = db.habits.find(x => x.id === row.dataset.h);
+    toggleHabit(h, k); renderHabits(k);
+  }));
+}
+
+/* ═══ 目标编辑弹窗 ═══ */
+let geditId = null;
+function openGedit(goalId) {
+  const g = goalById(goalId); if (!g) return;
+  geditId = goalId;
+  $('#ge-name').value = g.name;
+  $('#ge-deadline').value = g.deadline || '';
+  $('#ge-weekly').value = g.weekly || 0;
+  $('#gedit-mask').classList.add('show');
+  setTimeout(() => $('#ge-name').focus(), 120);
+}
+$('#ge-save').addEventListener('click', () => {
+  const g = geditId && goalById(geditId);
+  if (g) {
+    const nm = $('#ge-name').value.trim();
+    if (nm && nm !== g.name) { g.name = nm; logGoal('rename', g); }
+    g.deadline = $('#ge-deadline').value || null;
+    const w = Math.max(0, Math.min(50, +$('#ge-weekly').value || 0));
+    if (w !== g.weekly) logGoal('edit', g);
+    g.weekly = w;
+    save(); renderGoals(); toast('目标已更新');
+  }
+  $('#gedit-mask').classList.remove('show'); geditId = null;
+});
+$('#ge-cancel').addEventListener('click', () => { $('#gedit-mask').classList.remove('show'); geditId = null; });
+$('#ge-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#ge-save').click(); });
+$('#gedit-mask').addEventListener('click', e => { if (e.target === e.currentTarget) $('#ge-cancel').click(); });
+
+/* ═══ 项目编辑弹窗 ═══ */
+let peditId = null;
+function openPedit(projId) {
+  const p = projById(projId); if (!p) return;
+  peditId = projId;
+  $('#pe-name').value = p.name;
+  $('#pe-cat').innerHTML = liveCats().map(c =>
+    `<option value="${c.id}" ${c.id === p.catId ? 'selected' : ''}>${c.name}</option>`).join('');
+  $('#pe-goal').innerHTML = `<option value="">不挂靠（独立项目）</option>` + db.goals.map(g =>
+    `<option value="${g.id}" ${g.id === p.goalId ? 'selected' : ''}>${g.name}${g.done ? '（已达成）' : ''}</option>`).join('');
+  $('#pe-deadline').value = p.deadline || '';
+  $('#pe-steps').value = p.steps || '';
+  $('#pedit-mask').classList.add('show');
+  setTimeout(() => $('#pe-name').focus(), 120);
+}
+$('#pe-save').addEventListener('click', () => {
+  const p = peditId && projById(peditId);
+  if (p) {
+    const nm = $('#pe-name').value.trim();
+    if (nm) p.name = nm;
+    const cat = $('#pe-cat').value; if (cat) p.catId = cat;
+    p.goalId = $('#pe-goal').value || null;
+    p.deadline = $('#pe-deadline').value || null;
+    p.steps = $('#pe-steps').value;
+    save();
+    renderGoals();
+    if ($('#page-stats').classList.contains('on')) renderStats();
+    if ($('#page-review').classList.contains('on')) renderReview();
+    toast('项目已更新');
+  }
+  $('#pedit-mask').classList.remove('show'); peditId = null;
+});
+$('#pe-cancel').addEventListener('click', () => { $('#pedit-mask').classList.remove('show'); peditId = null; });
+$('#pe-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pe-save').click(); });
+$('#pedit-mask').addEventListener('click', e => { if (e.target === e.currentTarget) $('#pe-cancel').click(); });
+
+/* ═══════════════════════════════════════════
+   目标页（目标 → 项目 → 投入 的对齐树）
+   ═══════════════════════════════════════════ */
+function dlChip(deadline) {
+  if (!deadline) return '<span class="dl-chip none">无截止</span>';
+  const days = Math.ceil((new Date(deadline + 'T23:59:59') - Date.now()) / 86400000);
+  if (days < 0) return `<span class="dl-chip over">已逾期 ${-days} 天</span>`;
+  if (days === 0) return '<span class="dl-chip over">今天截止</span>';
+  if (days <= 14) return `<span class="dl-chip soon">剩 ${days} 天</span>`;
+  return `<span class="dl-chip">剩 ${days} 天</span>`;
+}
+function projDlChip(deadline) {
+  const days = Math.ceil((new Date(deadline + 'T23:59:59') - Date.now()) / 86400000);
+  if (days < 0) return `<span class="warn">${-days} 天前该交了</span>`;
+  if (days === 0) return '<span class="warn">就是今天</span>';
+  if (days <= 7) return `<span class="warn">剩 ${days} 天</span>`;
+  return deadline.slice(5).replace('-', ' 月 ') + ' 日';
+}
+function renderGoals() {
+  const now = Date.now();
+  const ws = weekStart(now), we = new Date(ws); we.setDate(we.getDate() + 6);
+  $('#goals-sub').textContent = `本周 ${ws.getMonth() + 1} 月 ${ws.getDate()} 日 – ${we.getMonth() + 1} 月 ${we.getDate()} 日 · 目标是成果，项目是载体`;
+
+  const goals = liveGoals();
+  $('#goal-list').innerHTML = goals.length ? goals.map(g => {
+    const actual = goalWeekActual(g.id, now);
+    const ratio = g.weekly > 0 ? Math.min(1, actual / g.weekly) : 0;
+    const projs = db.projects.filter(p => p.goalId === g.id && !p.archived);
+    const projHtml = projs.map(p => {
+      const c = catById(p.catId), n = projWeekCount(p.id, now);
+      return `<div class="proj-li"><span>${p.name}</span>${c ? `<span style="font-size:11px;color:${c.color}">${c.name}</span>` : ''}<span class="n">本周 ${n} 个</span><button class="del" data-edit="${p.id}">改</button><button class="del" data-p="${p.id}">删</button></div>`;
+    }).join('');
+    return `<div class="card goal-cat" data-goal="${g.id}">
+      <div class="gc-head">
+        <span class="g-name-txt">${g.name}</span>
+        <button class="g-mini" data-editgoal="${g.id}">改</button>
+        <button class="g-mini warn" data-delgoal="${g.id}">删</button>
+        <button class="g-done-btn" data-done="${g.id}">达成</button>
+      </div>
+      <div class="g-meta">
+        <span class="dl-wrap">${dlChip(g.deadline)}</span>
+      </div>
+      <div class="gbar ${g.weekly > 0 && actual >= g.weekly ? 'full' : ''}"><i style="transform:scaleX(${ratio})"></i></div>
+      <div class="goal-line">本周 <b>${actual}</b> / ${g.weekly || '未设'} 个${g.weekly > 0 && actual >= g.weekly ? '<span class="badge done" style="margin-left:8px">节奏达成</span>' : (g.weekly > 0 ? `<span class="badge behind" style="margin-left:8px">还差 ${g.weekly - actual}</span>` : '')}</div>
+      ${projs.length ? `<div class="proj-list">${projHtml}</div>` : ''}
+      <div class="proj-add">
+        <input type="text" placeholder="为它添加项目" maxlength="16" data-goal="${g.id}">
+        <select data-catsel="1">${liveCats().map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>
+        <button data-addproj="${g.id}">+ 项目</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">还没有目标<br>在下面写下第一个，比如"获得法语 B2 证书"</div>';
+
+  /* 已达成 */
+  const done = doneGoals();
+  if (done.length) {
+    $('#goal-list').innerHTML += `<div class="sec-title" style="padding-top:16px">已达成</div>` + done.map(g =>
+      `<div class="done-goal"><span>🍅</span><span class="nm">${g.name}</span><button data-undone="${g.id}">恢复</button></div>`).join('');
+  }
+
+  /* 已删除（30 天内，供复盘回看） */
+  const deleted = db.goals.filter(g => g.deletedAt);
+  if (deleted.length) {
+    $('#goal-list').innerHTML += `<div class="sec-title" style="padding-top:16px">已删除（保留 ${SOFT_DELETE_DAYS} 天）</div>` + deleted.map(g =>
+      `<div class="done-goal"><span style="text-decoration:none">🗑</span><span class="nm">${g.name}</span><span style="font-size:11px;color:var(--slate-35)">${Math.ceil((Date.now()-g.deletedAt)/86400000)} 天前删</span><button data-restoregoal="${g.id}">恢复</button></div>`).join('');
+  }
+
+  /* 未挂靠项目 */
+  const unlinked = db.projects.filter(p => !p.archived && !p.goalId);
+  $('#unlinked-projects').innerHTML = (unlinked.length ? unlinked.map(p => {
+    const c = catById(p.catId), n = projWeekCount(p.id, now);
+    return `<div class="proj-li" style="padding-left:0"><span>${p.name}</span>${c ? `<span style="font-size:11px;color:${c.color}">${c.name}</span>` : ''}<span class="n">本周 ${n} 个</span><button class="del" data-edit="${p.id}">改</button><button class="del" data-p="${p.id}">删</button></div>`;
+  }).join('') : '<div class="empty" style="padding:14px 0 6px">独立项目会出现在这里</div>') +
+    `<div class="proj-add" style="padding-left:0">
+      <input type="text" id="unp-name" placeholder="新项目（不挂目标）" maxlength="16">
+      <select id="unp-cat">${liveCats().map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>
+      <button id="btn-add-unp">+ 项目</button>
+    </div>`;
+
+  /* 汇总 */
+  const week = sessionsIn(now, 'week');
+  const withGoal = week.filter(s => {
+    const p = s.projectId && projById(s.projectId);
+    return p && p.goalId && !goalById(p.goalId).done;
+  }).length;
+  const withProj = week.filter(s => s.projectId).length;
+  const total = week.length;
+  const loose = total - withProj;
+  $('#goal-summary').innerHTML =
+    `本周共 <b>${total}</b> 个番茄：挂在目标上 <b>${withGoal}</b> 个，挂项目未挂目标 ${withProj - withGoal} 个` +
+    (loose > 0 ? `，<span class="warn">${loose} 个没有挂到任何项目</span>` : '，全部都有归属');
+
+  /* 事件绑定 */
+  $('#goal-list').querySelectorAll('[data-editgoal]').forEach(b => b.addEventListener('click', () => openGedit(b.dataset.editgoal)));
+  $('#goal-list').querySelectorAll('[data-delgoal]').forEach(b => b.addEventListener('click', () => {
+    const g = goalById(b.dataset.delgoal); if (!g) return;
+    if (!confirm(`删除目标「${g.name}」？\n记录保留 ${SOFT_DELETE_DAYS} 天供复盘，期间可恢复；挂靠它的项目会变为独立项目。`)) return;
+    g.deletedAt = Date.now(); logGoal('delete', g);
+    db.projects.forEach(p => { if (p.goalId === g.id) p.goalId = null; });
+    save(); renderGoals(); toast('已删除（30 天内可恢复）');
+  }));
+  $('#goal-list').querySelectorAll('[data-restoregoal]').forEach(b => b.addEventListener('click', () => {
+    const g = goalById(b.dataset.restoregoal);
+    if (g) { g.deletedAt = null; logGoal('restore', g); save(); renderGoals(); toast('已恢复'); }
+  }));
+  $('#goal-list').querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', () => {
+    const g = goalById(b.dataset.done); if (!g) return;
+    g.done = true; save(); renderGoals(); toast(`「${g.name}」达成，为你高兴 🍅`);
+  }));
+  $('#goal-list').querySelectorAll('[data-undone]').forEach(b => b.addEventListener('click', () => {
+    const g = goalById(b.dataset.undone);
+    if (g) { g.done = false; logGoal('restore', g); save(); renderGoals(); }
+  }));
+  $('#goal-list').querySelectorAll('[data-addproj]').forEach(b => b.addEventListener('click', () => {
+    const goalId = b.dataset.addproj;
+    const row = b.parentElement;
+    const name = row.querySelector('input').value.trim();
+    const catId = row.querySelector('select').value;
+    if (!name) { toast('给项目起个名字'); return; }
+    db.projects.push({ id: uid(), name, catId, goalId, archived: false });
+    save(); renderGoals(); toast('项目已挂靠到目标');
+  }));
+  document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openPedit(b.dataset.edit)));
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    const p = projById(b.dataset.p); if (!p) return;
+    const used = db.sessions.some(s => s.projectId === p.id);
+    if (!confirm(used ? '项目有历史记录，删除后番茄记录保留（只显示分类）。确定？' : '确定删除这个项目？')) return;
+    p.archived = true; save(); renderGoals();
+  }));
+  $('#btn-add-unp')?.addEventListener('click', () => {
+    const name = $('#unp-name').value.trim();
+    if (!name) { toast('给项目起个名字'); return; }
+    db.projects.push({ id: uid(), name, catId: $('#unp-cat').value, goalId: null, archived: false });
+    save(); renderGoals();
+  });
+}
+$('#btn-add-goal').addEventListener('click', () => {
+  const name = $('#new-goal-name').value.trim();
+  if (!name) { toast('写下你想达成的事'); return; }
+  if (db.goals.filter(g => !g.done).length >= 10) { toast('先聚焦 10 个以内的目标'); return; }
+  db.goals.push({
+    id: uid(), name,
+    deadline: $('#new-goal-deadline').value || null,
+    weekly: Math.max(0, Math.min(50, +$('#new-goal-weekly').value || 0)),
+    done: false, created: Date.now(),
+  });
+  save();
+  $('#new-goal-name').value = ''; $('#new-goal-deadline').value = ''; $('#new-goal-weekly').value = '';
+  logGoal('create', db.goals[db.goals.length - 1]);
+  renderGoals(); toast('目标已立下');
+});
+
+/* ═══════════════════════════════════════════
+   项目页 + 步骤弹窗
+   ═══════════════════════════════════════════ */
+function renderProjects() {
+  const now = Date.now();
+  const actives = db.projects.filter(p => !p.archived && !p.doneDate);
+  const dones = db.projects.filter(p => !p.archived && p.doneDate)
+    .sort((a, b) => (b.doneDate || '').localeCompare(a.doneDate || ''));
+  const totMin = id => db.sessions.filter(s => s.projectId === id).reduce((a, s) => a + s.dur, 0);
+  const totCnt = id => db.sessions.filter(s => s.projectId === id).length;
+
+  $('#proj-sub').textContent = actives.length
+    ? `${actives.length} 个进行中 · ${dones.length} 个已完成`
+    : '项目是载体：进行中的、已完成的，都在这里';
+
+  const card = p => {
+    const c = catById(p.catId), g = p.goalId && goalById(p.goalId);
+    return `<div class="card proj-card" data-pid="${p.id}">
+      <div class="pc-head">
+        <span class="pc-dot" style="background:${c ? c.color : '#999'}"></span>
+        <span class="pc-name">${p.name}</span>
+        <button class="g-mini" data-pdone="${p.id}">${p.doneDate ? '重开' : '完成'}</button>
+        <button class="g-mini warn" data-edit="${p.id}">改</button>
+      </div>
+      <div class="pc-meta">${g ? `目标 · ${g.name}` : '独立项目'}${c ? ` · ${c.name}` : ''} · 本周 ${projWeekCount(p.id, now)} 个 · 累计 ${totCnt(p.id)} 个 / ${totMin(p.id)} 分钟${p.deadline && !p.doneDate ? ` · 截止 ${projDlChip(p.deadline)}` : ''}${p.doneDate ? ` · <span class="done-chip">完成于 ${p.doneDate}</span>` : ''}</div>
+      ${p.steps ? `<div class="pc-steps">${p.steps.replace(/</g,'&lt;')}</div>` : ''}
+    </div>`;
+  };
+  $('#proj-list').innerHTML = actives.length ? actives.map(card).join('')
+    : '<div class="empty">还没有进行中的项目<br>在下面建一个，或在目标页挂靠</div>';
+  $('#proj-done').innerHTML = dones.length ? `<div class="card">${dones.map(card).join('')}</div>`
+    : '<div class="empty" style="padding:8px 0 2px">还没有完成的项目</div>';
+
+  $('#np-cat').innerHTML = liveCats().map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  $('#np-goal').innerHTML = `<option value="">不挂靠（独立项目）</option>` + liveGoals().map(g =>
+    `<option value="${g.id}">${g.name}</option>`).join('');
+
+  $('#proj-list, #proj-done').forEach !== undefined;
+  document.querySelectorAll('#page-projects [data-pdone]').forEach(b => b.addEventListener('click', () => {
+    const p = projById(b.dataset.pdone); if (!p) return;
+    if (p.doneDate) { p.doneDate = null; toast('已重新打开'); }
+    else { p.doneDate = dayKey(Date.now()); toast('项目完成，干得漂亮'); }
+    save(); renderProjects();
+  }));
+  document.querySelectorAll('#page-projects [data-edit]').forEach(b => b.addEventListener('click', () => openPedit(b.dataset.edit)));
+}
+$('#btn-add-np2')?.addEventListener('click', () => {
+  const name = $('#np-name').value.trim();
+  if (!name) { toast('给项目起个名字'); return; }
+  db.projects.push({ id: uid(), name, catId: $('#np-cat').value, goalId: $('#np-goal').value || null, archived: false, doneDate: null, deadline: $('#np-deadline').value || null, steps: '' });
+  save(); $('#np-name').value = ''; $('#np-deadline').value = '';
+  renderProjects(); renderGoals(); toast('项目已创建');
+});
+/* 点击项目卡切换步骤展开 */
+document.addEventListener('click', e => {
+  const cardEl = e.target.closest('.proj-card');
+  if (!cardEl || e.target.closest('button')) return;
+  const st = cardEl.querySelector('.pc-steps');
+  if (st) st.classList.toggle('open');
+});
+
+/* ═══════════════════════════════════════════
+   设置页
+   ═══════════════════════════════════════════ */
 function renderSettings() {
   $('#cfg-focus').value = db.customFocus;
   $('#cfg-rest').value = db.customRest;
-  $('#cat-list').innerHTML = db.cats.map(c => `
+
+  $('#habit-manage').innerHTML = db.habits.map(h => {
+    const c = h.catId && catById(h.catId);
+    return `<div class="cat-edit" style="padding:6px 0">
+      <span style="font-size:14px">${h.name}</span>
+      <span style="font-size:11.5px;color:var(--slate-35)">${c ? c.name + ' · ' + h.n + '个' : '手动'}</span>
+      <button class="habit-del" data-h="${h.id}">删除</button>
+    </div>`;
+  }).join('');
+  $('#habit-manage').querySelectorAll('.habit-del').forEach(b => b.addEventListener('click', () => {
+    if (!confirm('确定删除这个习惯？打卡历史会保留在备份里。')) return;
+    db.habits = db.habits.filter(h => h.id !== b.dataset.h); save();
+    renderSettings(); renderHabits(revKey());
+  }));
+  $('#new-habit-cat').innerHTML = `<option value="">手动打卡</option>` + liveCats().map(c =>
+    `<option value="${c.id}">满 ${2} 个「${c.name}」自动</option>`).join('');
+
+  $('#cat-list').innerHTML = liveCats().map(c => `
     <div class="cat-edit">
       <span class="dot" style="background:${c.color}"></span>
       <input value="${c.name}" data-id="${c.id}" maxlength="10">
@@ -669,20 +1486,56 @@ function renderSettings() {
   $('#cat-list').querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
     const c = catById(inp.dataset.id); if (c && inp.value.trim()) { c.name = inp.value.trim(); save(); renderCats(); }
   }));
-  $('#cat-list').querySelectorAll('.del').forEach(b => b.addEventListener('click', () => {
-    const used = db.sessions.some(s => s.catId === b.dataset.id);
-    if (used && !confirm('这个分类已有番茄记录，删除后记录保留但显示为“已删除”。确定？')) return;
-    if (!used && !confirm('确定删除这个分类？')) return;
-    db.cats = db.cats.filter(c => c.id !== b.dataset.id); save(); renderCats(); renderSettings();
+  $('#cat-list').querySelectorAll('.del').forEach(b => b.addEventListener('click', () => askDeleteCat(b.dataset.id)));
+
+  const arch = db.cats.filter(c => c.archived);
+  $('#arch-list').innerHTML = arch.length ? `<div style="font-size:11.5px;color:var(--slate-35);padding:10px 2px 2px">已归档</div>` +
+    arch.map(c => `<div class="arch-row"><span class="nm">${c.name}</span><span>${db.sessions.filter(s => s.catId === c.id).length} 条记录</span><button class="restore" data-id="${c.id}">恢复</button></div>`).join('') : '';
+  $('#arch-list').querySelectorAll('.restore').forEach(b => b.addEventListener('click', () => {
+    const c = catById(b.dataset.id); if (c) { c.archived = false; save(); renderSettings(); renderCats(); toast('已恢复'); }
   }));
-  const usedColors = new Set(db.cats.map(c => c.color));
-  const names = { 0: '橙', 1: '石板', 2: '砖', 3: '雾蓝', 4: '杏', 5: '松绿', 6: '紫灰', 7: '陶' };
+
+  const usedColors = new Set(liveCats().map(c => c.color));
+  const names = ['橙', '石板', '砖', '雾蓝', '杏', '松绿', '紫灰', '陶'];
   $('#new-cat-color').innerHTML = PALETTE.map((p, i) =>
     `<option value="${p}" ${usedColors.has(p) ? 'disabled' : ''}>${names[i]}</option>`).join('');
   $('#storage-hint').textContent = memOnly
-    ? '当前处于预览模式，数据只在内存里。用浏览器打开此文件即可正常保存。'
-    : `本机已存 ${db.sessions.length} 条记录，保存在此浏览器中。`;
+    ? '当前处于预览模式，数据只在内存里。用浏览器打开线上地址即可正常保存。'
+    : `本机已存 ${db.sessions.length} 条记录、${Object.keys(db.reviews).length} 篇复盘，保存在此浏览器中。`;
 }
+function askDeleteCat(catId) {
+  const c = catById(catId); if (!c) return;
+  const used = db.sessions.filter(s => s.catId === catId);
+  const others = liveCats().filter(x => x.id !== catId);
+  if (!used.length) {
+    if (!confirm('确定删除「' + c.name + '」？没有历史记录，直接删除。')) return;
+    db.cats = db.cats.filter(x => x.id !== catId);
+    save(); renderCats(); renderSettings(); return;
+  }
+  $('#merge-title').textContent = `删除「${c.name}」`;
+  $('#merge-desc').textContent = `它有 ${used.length} 条番茄记录。合并到其他分类，历史无缝迁移；或仅归档，记录保留但不再出现在选择里。`;
+  $('#merge-opts').innerHTML =
+    others.map(o => `<button class="m-opt" data-merge="${o.id}"><i style="background:${o.color}"></i>合并到「${o.name}」</button>`).join('') +
+    `<button class="m-opt arch" data-archive="1">仅归档（保留原分类名）</button>`;
+  $('#merge-mask').classList.add('show');
+  $('#merge-opts').querySelectorAll('[data-merge]').forEach(b => b.addEventListener('click', () => {
+    const to = b.dataset.merge;
+    db.sessions.forEach(s => { if (s.catId === catId) s.catId = to; });
+    db.projects.forEach(p => { if (p.catId === catId) p.catId = to; });
+    db.habits.forEach(h => { if (h.catId === catId) h.catId = to; });
+    db.cats = db.cats.filter(x => x.id !== catId);
+    save(); $('#merge-mask').classList.remove('show');
+    renderCats(); renderSettings(); renderGoals(); toast(`已合并到「${catById(to).name}」`);
+  }));
+  $('#merge-opts').querySelectorAll('[data-archive]').forEach(b => b.addEventListener('click', () => {
+    c.archived = true;
+    db.habits.forEach(h => { if (h.catId === catId) h.catId = null; });
+    save(); $('#merge-mask').classList.remove('show');
+    renderCats(); renderSettings(); renderGoals(); toast('已归档，设置里可随时恢复');
+  }));
+}
+$('#merge-mask').addEventListener('click', e => { if (e.target === e.currentTarget) $('#merge-mask').classList.remove('show'); });
+
 $('#cfg-focus').addEventListener('change', e => {
   const v = Math.min(120, Math.max(5, +e.target.value || 35)); e.target.value = v;
   db.customFocus = v; save(); if (T.phase === 'idle') { renderSeg(); renderTimer(); }
@@ -694,9 +1547,17 @@ $('#cfg-rest').addEventListener('change', e => {
 $('#btn-add-cat').addEventListener('click', () => {
   const name = $('#new-cat').value.trim(), color = $('#new-cat-color').value;
   if (!name) { toast('给分类起个名字'); return; }
-  if (db.cats.length >= 8) { toast('最多 8 个分类，够用了'); return; }
-  db.cats.push({ id: uid(), name, color }); save();
-  $('#new-cat').value = ''; renderCats(); renderSettings(); toast('已添加');
+  if (db.cats.length >= 10) { toast('分类够多了，先合并一些？'); return; }
+  db.cats.push({ id: uid(), name, color, archived: false }); save();
+  $('#new-cat').value = ''; renderCats(); renderSettings(); renderGoals(); toast('已添加');
+});
+$('#btn-add-habit').addEventListener('click', () => {
+  const name = $('#new-habit').value.trim(), cat = $('#new-habit-cat').value;
+  if (!name) { toast('给习惯起个名字'); return; }
+  if (db.habits.length >= 12) { toast('习惯太多啦，先做重要的'); return; }
+  db.habits.push({ id: uid(), name, catId: cat || null, n: cat ? 2 : 0 });
+  save(); $('#new-habit').value = '';
+  renderSettings(); renderHabits(revKey()); toast('已添加');
 });
 $('#btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
@@ -715,8 +1576,8 @@ $('#btn-import').addEventListener('click', () => {
         const data = JSON.parse(r.result);
         if (!data.sessions || !data.cats) throw 0;
         if (!confirm(`导入 ${data.sessions.length} 条记录并覆盖当前数据？`)) return;
-        db = Object.assign(defaults(), data); save();
-        renderCats(); renderSeg(); renderSettings(); renderTodayBrief(); toast('导入成功');
+        db = migrate(Object.assign(defaults(), data)); save();
+        renderCats(); renderSeg(); renderSettings(); renderTodayBrief(); renderReview(); renderGoals(); toast('导入成功');
       } catch (e) { toast('文件格式不对，导入失败'); }
     };
     r.readAsText(f);
@@ -724,30 +1585,48 @@ $('#btn-import').addEventListener('click', () => {
   inp.click();
 });
 
-/* ═══════════ 标签切换 ═══════════ */
+/* ═══════════════════════════════════════════
+   标签切换 + 复盘红点提醒
+   ═══════════════════════════════════════════ */
+function updateReviewBadge() {
+  const k = dayKey(Date.now());
+  const r = db.reviews[k];
+  const filled = r && (r.done || r.undone || r.adjust || r.thanks);
+  const has = todaySessions().length > 0 || (new Date()).getHours() >= 20;
+  $('#tab-review').querySelector('.dot-badge')?.remove();
+  if (!filled && has) {
+    const b = document.createElement('span'); b.className = 'dot-badge';
+    $('#tab-review').appendChild(b);
+  }
+}
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + t.dataset.page));
   if (t.dataset.page === 'stats') renderStats();
+  if (t.dataset.page === 'review') renderReview();
+  if (t.dataset.page === 'goals') renderGoals();
+  if (t.dataset.page === 'projects') renderProjects();
   if (t.dataset.page === 'settings') renderSettings();
 }));
 
-/* ═══════════ URL 参数唤起（Siri/快捷指令预留）═══════════ */
+/* ═══ URL 参数唤起（Siri/快捷指令预留） ═══ */
 (function autoStart() {
   const q = new URLSearchParams(location.search);
   const min = +q.get('start'), catName = q.get('cat');
   if (!min) return;
-  const cat = db.cats.find(c => catName && c.name === catName) || db.cats[0];
+  const cat = db.cats.find(c => catName && c.name === catName && !c.archived) || liveCats()[0];
   if (!cat) return;
   setTimeout(() => { startFocus(cat.id, Math.min(120, Math.max(1, min))); toast(`${cat.name} · ${min} 分钟，已自动开始`); }, 400);
 })();
 
-/* ═══════════ 启动 ═══════════ */
+/* ═══ 启动 ═══ */
+purgeDeletedGoals();
 renderTopDate(); renderCats(); renderSeg(); renderTimer(); renderTodayBrief();
+updateReviewBadge();
+setInterval(updateReviewBadge, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && T.tick) loop(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  // updateViaCache: 'none'：每次打开都向服务器确认 sw.js 有没有新版本
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>

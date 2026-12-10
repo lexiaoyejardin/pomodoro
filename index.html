@@ -139,6 +139,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .tl-item .c i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .tl-item .c .proj { font-size: 12px; color: var(--slate-60); background: rgba(49,87,98,.07); padding: 2px 8px; border-radius: 6px; }
 .tl-item .m { margin-left: auto; color: var(--slate-60); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tl-item .tl-att { flex: none; font-size: 11.5px; color: var(--slate-35); padding: 3px 9px; border: 1px solid var(--line); border-radius: 8px; background: none; font-family: inherit; }
+.tl-item .tl-att:hover, .tl-item .tl-att:focus { color: var(--orange); border-color: var(--orange); }
+.tl-item .tl-att.linked { color: var(--slate-60); }
 
 /* 复盘页 */
 .day-nav { display: flex; align-items: center; gap: 10px; padding-bottom: 18px; }
@@ -262,6 +265,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .btn-line { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .btn { padding: 11px 19px; border-radius: 13px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); color: var(--slate); }
 .hint { font-size: 12px; color: var(--slate-35); margin-top: 10px; line-height: 1.7; }
+.btn.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 
 /* 记录对话框 */
 #recog-mask {
@@ -352,6 +356,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .merge-box .m-opt { text-align: left; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); font-size: 14px; }
 .merge-box .m-opt i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; }
 .merge-box .m-opt.arch { color: var(--slate-60); }
+
+/* 挂靠对话框 */
+#attach-mask {
+  position: fixed; inset: 0; background: rgba(49, 87, 98, .32); z-index: 40;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+#attach-mask.show { display: flex; }
+#attach-mask .m-opts { max-height: 52vh; overflow-y: auto; }
+#attach-mask .att-group { font-size: 11.5px; color: var(--slate-35); margin: 10px 2px 0; }
+#attach-mask .m-opt .att-sub { display: block; font-size: 11px; color: var(--slate-35); margin-top: 2px; }
+#attach-mask .m-opt.cur { border-color: var(--orange); color: var(--orange); }
 
 /* toast */
 #toast {
@@ -547,8 +562,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         <div class="hint" id="storage-hint"></div>
       </div>
       <div class="field">
-        <div class="lab">云同步（即将启用）</div>
-        <div class="desc">接入 Supabase 后，在此填入地址与密钥即可三端同步。当前数据保存在本机浏览器中。</div>
+        <div class="lab">云同步</div>
+        <div class="desc" id="sync-desc">三端数据互通（Supabase）</div>
+        <div id="sync-login-ui" style="display:none">
+          <input type="email" id="sync-email" placeholder="邮箱地址" autocomplete="username" style="margin-top:10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit">
+          <div style="display:flex;gap:9px;margin-top:9px">
+            <input type="password" id="sync-pass" placeholder="密码（至少 6 位）" autocomplete="current-password" style="flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--paper);color:var(--slate);font-family:inherit;min-width:0">
+            <button class="btn primary" id="btn-login" style="background:var(--orange);border-color:var(--orange);color:#fff">登录</button>
+          </div>
+          <div class="hint" style="margin-top:9px">还没有账号？<button id="btn-register" style="background:none;border:none;padding:0;font:inherit;font-size:inherit;color:var(--orange);cursor:pointer">注册一个</button>，各设备用同一邮箱密码登录</div>
+        </div>
+        <div id="sync-ok-ui" style="display:none">
+          <div class="hint" id="sync-status" style="margin-top:8px"></div>
+          <div class="btn-line">
+            <button class="btn" id="btn-sync-now">立即同步</button>
+            <button class="btn" id="btn-logout">退出登录</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -642,6 +672,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   </div>
 </div>
 
+<!-- ═══ 挂靠对话框（时间轴：番茄 → 目标/项目） ═══ -->
+<div id="attach-mask">
+  <div class="merge-box">
+    <div class="m-t" id="attach-title">挂靠目标</div>
+    <div class="m-d" id="attach-desc"></div>
+    <div class="m-opts" id="attach-opts"></div>
+  </div>
+</div>
+
 <script>
 /* ═══════════════════════════════════════════
    数据层 v2 —— 模块化、带版本迁移
@@ -674,10 +713,21 @@ const defaults = () => ({
   snapshots: {},           // 周月报快照
   lastCatId: null,
   lastProjByCat: {},       // {catId: projectId}
-  sessions: [],            // {id, catId, projectId|null, start, dur, focus, note}
+  sessions: [],            // {id, catId, projectId|null, goalId|null, start, dur, focus, note}
 });
 
-let db, memOnly = false;
+let db, memOnly = false, applyingRemote = false;   /* applyingRemote：正在把云端数据写进本机，这时 save() 不用再安排同步 */
+
+/* 云同步的登录状态和同步进度。声明在这里（load() 之前），因为 load() 会调 save()，save() 会用到它们。
+   sync 是本机和云端最后一次对齐的情况，用法见文件末尾「云同步」一节：
+     uid   这份进度属于哪个账号
+     ver   对齐时云端那一行的 updated_at（原样字符串，当版本号用）；null = 还没和云端对齐过
+     hash  对齐时本机数据的内容指纹 */
+const AUTH_KEY = 'pomodoro.auth', SYNC_KEY = 'pomodoro.sync';
+let auth = null, sync = { uid: null, ver: null, hash: null }, pushTimer = null, lastSyncAt = 0;
+try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
+try { const st = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (st && typeof st === 'object') sync = Object.assign(sync, st); } catch (e) {}
+
 function load() {
   try {
     const raw2 = localStorage.getItem(KEY_V2);
@@ -717,6 +767,7 @@ function migrate(d) {
 function save() {
   try { localStorage.setItem(KEY_V2, JSON.stringify(db)); }
   catch (e) { memOnly = true; }
+  if (!applyingRemote) schedulePush();
 }
 function preset() {
   if (db.mode === 'custom') return { label: '自定义', focus: db.customFocus, rest: db.customRest };
@@ -771,7 +822,7 @@ function projWeekCount(projId, ts) {
 }
 function goalWeekActual(goalId, ts) {
   const ids = new Set(db.projects.filter(p => p.goalId === goalId).map(p => p.id));
-  return sessionsIn(ts, 'week').filter(s => ids.has(s.projectId)).length;
+  return sessionsIn(ts, 'week').filter(s => (s.projectId && ids.has(s.projectId)) || s.goalId === goalId).length;
 }
 
 /* ═══ 对齐：偏差计算（复盘页与目标页共用）——目标 → 项目 → 投入 ═══ */
@@ -1075,13 +1126,69 @@ function renderStats() {
   const sorted = [...ss].sort((a, b) => b.start - a.start);
   $('#timeline').innerHTML = sorted.length ? sorted.map(s => {
     const c = catById(s.catId), d = new Date(s.start), p = s.projectId && projById(s.projectId);
+    const g = !p && s.goalId && goalById(s.goalId);
+    const linked = !!(p || g);
     return `<div class="tl-item">
       <span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-      <span class="c"><i style="background:${c ? c.color : '#999'}"></i>${c ? c.name : '已删除'}${p ? `<span class="proj">${p.name}</span>` : ''}${s.note ? ` · ${s.note}` : ''}</span>
+      <span class="c"><i style="background:${c ? c.color : '#999'}"></i>${c ? c.name : '已删除'}${p ? `<span class="proj">${p.name}</span>` : ''}${g ? `<span class="proj">🎯 ${g.name}</span>` : ''}${s.note ? ` · ${s.note}` : ''}</span>
+      <button class="tl-att${linked ? ' linked' : ''}" data-att="${s.id}">${linked ? '换' : '挂靠'}</button>
       <span class="m">${s.dur} 分钟</span>
     </div>`;
   }).join('') : '<div class="empty">时间轴空空的</div>';
 }
+
+/* 时间轴挂靠：把某颗番茄归到目标（直接挂）或目标下的项目 */
+let attachId = null;
+$('#timeline').addEventListener('click', e => {
+  const b = e.target.closest('[data-att]');
+  if (b) openAttach(b.dataset.att);
+});
+function openAttach(sid) {
+  const s = db.sessions.find(x => x.id === sid);
+  if (!s) return;
+  attachId = sid;
+  const d = new Date(s.start);
+  $('#attach-desc').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())} · 专注 ${s.dur} 分钟 —— 这颗番茄算给谁？`;
+  let html = '';
+  liveGoals().forEach(g => {
+    const cur = s.goalId === g.id;
+    html += `<button class="m-opt${cur ? ' cur' : ''}" data-goal="${g.id}">🎯 ${g.name}<span class="att-sub">${cur ? '当前挂靠 · ' : ''}直接挂目标</span></button>`;
+    db.projects.filter(p => p.goalId === g.id && !p.archived).forEach(p => {
+      const c = catById(p.catId);
+      const curP = s.projectId === p.id;
+      html += `<button class="m-opt${curP ? ' cur' : ''}" data-proj="${p.id}">${c ? `<i style="background:${c.color}"></i>` : ''}${p.name}<span class="att-sub">${curP ? '当前挂靠 · ' : ''}${g.name}</span></button>`;
+    });
+  });
+  const free = db.projects.filter(p => !p.archived && !p.goalId);
+  if (free.length) {
+    html += `<div class="att-group">未挂目标的项目</div>`;
+    free.forEach(p => {
+      const c = catById(p.catId);
+      const curP = s.projectId === p.id;
+      html += `<button class="m-opt${curP ? ' cur' : ''}" data-proj="${p.id}">${c ? `<i style="background:${c.color}"></i>` : ''}${p.name}</button>`;
+    });
+  }
+  html += `<div class="att-group">其他</div><button class="m-opt arch${(!s.projectId && !s.goalId) ? ' cur' : ''}" data-none="1">不挂（只留分类统计）</button>`;
+  $('#attach-opts').innerHTML = html;
+  $('#attach-mask').classList.add('show');
+}
+$('#attach-opts').addEventListener('click', e => {
+  const b = e.target.closest('.m-opt');
+  if (!b || attachId === null) return;
+  const s = db.sessions.find(x => x.id === attachId);
+  if (s) {
+    if (b.dataset.proj) { s.projectId = b.dataset.proj; s.goalId = null; }
+    else if (b.dataset.goal) { s.goalId = b.dataset.goal; s.projectId = null; }
+    else { s.projectId = null; s.goalId = null; }
+    save();
+  }
+  closeAttach();
+  renderStats();
+  if ($('#page-goals').classList.contains('on')) renderGoals();
+  toast(b.dataset.none ? '已取消挂靠' : '已挂靠');
+});
+function closeAttach() { $('#attach-mask').classList.remove('show'); attachId = null; }
+$('#attach-mask').addEventListener('click', e => { if (e.target === e.currentTarget) closeAttach(); });
 
 /* ═══════════════════════════════════════════
    复盘页
@@ -1619,12 +1726,297 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   setTimeout(() => { startFocus(cat.id, Math.min(120, Math.max(1, min))); toast(`${cat.name} · ${min} 分钟，已自动开始`); }, 400);
 })();
 
+/* ═══════════════════════════════════════════
+   云同步（Supabase）：登录 + 拉取/推送
+   策略：整库 JSON 一行存储，本机有改动就防抖同步。
+   云端那一行的 updated_at 当版本号：本机记得上次和云端对齐时它是多少，每次同步先看云端现在是不是
+   还是这个值——不是，就说明别的设备改过云端，要先拉下来比较，不直接推上去盖掉。
+   两边都有新改动时问用户。写云端时也带着这个版本号，云端中途被别的设备改过就写不进去。
+   （auth、sync 在文件前面「数据层」里声明）
+   ═════════════════════════════════════════ */
+const SUPA_URL = 'https://wfriaophukmvphtlfuah.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indmcmlhb3BodWttdnBodGxmdWFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzgxMzMsImV4cCI6MjExMjI1NDEzM30.T02yAHTjewNeCzIhsqmx6wssdcHDnLV_hnwyKUtD-as';
+let conflictMuted = false;   /* 用户关掉过「用哪边」的选择框：后台同步先不再问，等他点「立即同步」 */
+
+function saveAuth(a) {
+  auth = a;
+  try { a ? localStorage.setItem(AUTH_KEY, JSON.stringify(a)) : localStorage.removeItem(AUTH_KEY); } catch (e) {}
+}
+async function supa(path, opts = {}, retry = true) {
+  const headers = Object.assign({ apikey: SUPA_KEY, 'Content-Type': 'application/json' }, opts.headers || {});
+  if (auth && auth.access_token) headers.Authorization = 'Bearer ' + auth.access_token;
+  const res = await fetch(SUPA_URL + path, { method: opts.method || 'GET', headers, body: opts.body, keepalive: !!opts.keepalive });
+  if (res.status === 401 && retry && auth && auth.refresh_token) {
+    const ok = await refreshAccessToken();
+    if (ok) return supa(path, opts, false);
+  }
+  return res;
+}
+async function refreshAccessToken() {
+  try {
+    const res = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: auth.refresh_token })
+    });
+    if (!res.ok) { if (res.status === 400 || res.status === 401) { saveAuth(null); renderSyncUI(); } return false; }
+    const j = await res.json();
+    saveAuth({ access_token: j.access_token, refresh_token: j.refresh_token, email: j.user ? j.user.email : auth.email, uid: j.user ? j.user.id : auth.uid });
+    return true;
+  } catch (e) { return false; }
+}
+async function passwordLogin(email, pass) {
+  const res = await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+  if (!res.ok) return false;
+  const j = await res.json();
+  saveAuth({ access_token: j.access_token, refresh_token: j.refresh_token, email: j.user ? j.user.email : email, uid: j.user ? j.user.id : undefined });
+  return true;
+}
+async function passwordRegister(email, pass) {
+  const res = await supa('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: pass }) });
+  if (!res.ok) {
+    let code = 'fail';
+    try { code = (await res.json()).error_code || code; } catch (e) {}
+    return { error: code };
+  }
+  const j = await res.json();
+  if (!j.access_token) return { error: 'confirm' };   /* 后台开着"确认邮件"时注册不给会话 */
+  saveAuth({ access_token: j.access_token, refresh_token: j.refresh_token, email: j.user ? j.user.email : email, uid: j.user ? j.user.id : undefined });
+  return { ok: true };
+}
+/* ─── 小工具 ─── */
+function myUid() {
+  /* 用户编号在登录令牌（JWT）的第二段里 */
+  if (!auth || !auth.access_token) return null;
+  try {
+    return JSON.parse(atob(auth.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || auth.uid || null;
+  } catch (e) { return auth.uid || null; }
+}
+function hashOf(str) {
+  let h1 = 5381, h2 = 5381;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = (Math.imul(h1, 33) + c) | 0; h2 = (Math.imul(h2, 31) + c) | 0; }
+  return str.length + ':' + (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36);
+}
+const localHash = () => hashOf(JSON.stringify(db));
+/* 把时间字符串换成毫秒。云端返回的是 2026-12-10T03:55:18.255000+00:00 这种写法，自己写上去的是 …18.255Z，
+   同一个时间写法不同，所以不能直接比字符串。认不出来时返回 NaN，调用方会当成「云端变过」处理 */
+function verMs(ver) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})?$/.exec(ver || '');
+  if (!m) return NaN;
+  const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +((m[7] || '').slice(0, 3).padEnd(3, '0') || 0));
+  if (!m[8] || m[8] === 'Z') return ms;
+  return ms - (m[8][0] === '-' ? -1 : 1) * (+m[8].slice(1, 3) * 3600000 + +m[8].slice(4) * 60000);
+}
+function hasData(d) { return !!(d && ((d.sessions && d.sessions.length) || (d.goals && d.goals.length))); }
+/* 键按固定顺序排好再比较：云端存过一次 JSON，键的顺序会和本机不一样 */
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
+const sameContent = remoteData => canon(remoteData) === canon(db);
+function saveSync() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) {} }
+/* 本机的同步进度只对当前登录的账号有效 */
+const inSync = () => !!(auth && sync.uid && sync.uid === myUid());
+/* 记下「本机现在和云端的 ver 版本内容一致」 */
+function aligned(ver, hash) {
+  if (!auth) return;
+  sync = { uid: myUid(), ver, hash }; saveSync();
+  lastSyncAt = Date.now(); conflictMuted = false; renderSyncStatus();
+}
+
+/* ─── 和云端通信 ─── */
+async function pullRemote(full) {
+  /* full=false 只取版本号（数据很小）；true 连数据一起取。请求失败就抛错，调用方不会接着写云端 */
+  const res = await supa('/rest/v1/user_data?select=' + (full ? 'data,updated_at' : 'updated_at') + '&limit=1');
+  if (!res.ok) throw Object.assign(new Error('拉取失败'), { status: res.status });
+  const rows = await res.json();
+  return rows.length ? rows[0] : null;
+}
+/* 把本机数据写到云端，写成功了返回 true。
+   expectedVer：本机上次对齐时云端的版本。带上它，只有云端还是这个版本时才写得进去；
+   对不上（别的设备刚改过，或那一行已经不在）返回 false，由调用方重新比较。
+   expectedVer 为 null 表示云端还没有这一行，走新增；其实已经有了的话同样返回 false，不会盖掉。 */
+async function writeCloud(expectedVer, urgent) {
+  const me = myUid();
+  if (!auth || !me) return false;
+  const payload = JSON.stringify(db);
+  /* 新版本号一定比上次见到的那个大（本机时钟不准也不会倒退），所以每台设备都能看出云端变过 */
+  const next = new Date(Math.max(Date.now(), (verMs(expectedVer) || 0) + 1)).toISOString();
+  /* urgent：页面马上要关了时的那一次写入。数据不大时用 keepalive，页面关了请求也会发完 */
+  const extra = { keepalive: !!(urgent && payload.length < 60000) };
+  const res = expectedVer
+    ? await supa('/rest/v1/user_data?user_id=eq.' + me + '&updated_at=eq.' + encodeURIComponent(expectedVer) + '&select=updated_at',
+        Object.assign({ method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ data: db, updated_at: next }) }, extra))
+    : await supa('/rest/v1/user_data?select=updated_at', Object.assign({ method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: me, data: db, updated_at: next }) }, extra));
+  if (res.status === 404 || res.status === 409) return false;
+  if (!res.ok) throw Object.assign(new Error('写入失败'), { status: res.status });
+  /* 云端会返回被写到的那一行。更新时一行都没有 = 版本对不上，没写进去。
+     版本号用云端返回的 updated_at 原样字符串（拿不到时才用自己发的 next） */
+  const rows = await res.json().catch(() => []);
+  if (expectedVer && !rows.length) return false;
+  sync = { uid: me, ver: (rows[0] && rows[0].updated_at) || next, hash: hashOf(payload) }; saveSync();
+  lastSyncAt = Date.now(); conflictMuted = false; renderSyncStatus();
+  return true;
+}
+/* 按 expectedVer 这个版本把本机数据推上去；没写进去就安排一次重新比较 */
+async function push(expectedVer) {
+  const ok = await writeCloud(expectedVer);
+  if (!ok) syncAgain = true;
+  return ok;
+}
+/* 用云端的数据替换本机数据 */
+async function applyRemote(remote) {
+  applyingRemote = true;
+  try { db = migrate(Object.assign(defaults(), remote.data)); save(); refreshAllUI(); }
+  finally { applyingRemote = false; }
+  aligned(remote.updated_at, localHash());
+  return true;
+}
+function schedulePush() {
+  if (!auth) return;
+  clearTimeout(pushTimer);
+  /* 不直接推：2.5 秒后走一次完整同步，先看云端的版本再决定推不推 */
+  pushTimer = setTimeout(() => { syncNow(true); }, 2500);
+}
+
+function refreshAllUI() {
+  renderCats(); renderSeg(); renderTimer(); renderTodayBrief();
+  if ($('#page-stats').classList.contains('on')) renderStats();
+  if ($('#page-review').classList.contains('on')) renderReview();
+  if ($('#page-goals').classList.contains('on')) renderGoals();
+  if ($('#page-projects').classList.contains('on')) renderProjects();
+  if ($('#page-settings').classList.contains('on')) renderSettings();
+}
+
+/* 本机第一次和当前账号的云端对齐（新登录，或这台设备没和这个账号同步过） */
+async function firstAlign() {
+  if (!await pullRemote(false)) return push(null);                       /* 云端还没有这一行：直接上传 */
+  const remote = await pullRemote(true);
+  if (hasData(remote.data) && !hasData(db)) return applyRemote(remote);  /* 云端有数据、本机是空的 */
+  if (sameContent(remote.data)) { aligned(remote.updated_at, localHash()); return true; }   /* 内容本来就一样 */
+  if (hasData(remote.data) && hasData(db)) {
+    const side = chooseSide('云端已有数据，本机也有记录。');
+    if (side === 'cloud') return applyRemote(remote);
+    if (!side) { conflictMuted = true; renderSyncStatus(); toast('两边的数据都先留着，没有同步'); return false; }
+  }
+  return push(remote.updated_at);                                        /* 本机的数据写到云端（两边都有时，是用户选了用本机的） */
+}
+/* 两边都有数据时问用哪边。'cloud' / 'local' / null（先不同步，两边都保持原样）。
+   不管盖掉哪一边都要在第二个弹窗里明确点「确定」：随手关掉弹窗不会覆盖任何一边。 */
+function chooseSide(question) {
+  if (confirm(question + '\n\n【确定】用云端的数据\n【取消】用本机的数据')) {
+    return confirm('用云端的数据替换本机的？\n本机上新记的内容会被替换掉。\n\n【确定】替换本机【取消】先不同步') ? 'cloud' : null;
+  }
+  return confirm('用本机的数据替换云端的？\n其他设备上新记的内容会被替换掉。\n\n【确定】替换云端【取消】先不同步') ? 'local' : null;
+}
+async function syncOnce(silent) {
+  try {
+    if (!inSync()) return await firstAlign();
+    const head = await pullRemote(false);
+    if (!head) return await push(null);                                  /* 云端那一行不在了：重新建 */
+    const cloudChanged = verMs(head.updated_at) !== verMs(sync.ver);   /* 认不出时间时 NaN !== … 为 true：当作云端变过，去拉下来比较 */
+    const localChanged = localHash() !== sync.hash;
+    if (!cloudChanged) {
+      if (!localChanged) { lastSyncAt = Date.now(); renderSyncStatus(); return true; }
+      return await push(head.updated_at);                                /* 云端没被别的设备动过：只推本机的新改动 */
+    }
+    if (!localChanged) return await applyRemote(await pullRemote(true)); /* 本机没改：用云端的 */
+    const remote = await pullRemote(true);                               /* 两边都有新改动 */
+    if (sameContent(remote.data)) { aligned(remote.updated_at, sync.hash); return true; }   /* 内容其实一样 */
+    if (silent && conflictMuted) return false;                           /* 用户刚关掉过选择框：等他点「立即同步」 */
+    const side = chooseSide('云端和本机都有新改动（比如在两台设备上分别记了番茄）。');
+    if (side === 'cloud') return await applyRemote(remote);
+    if (side === 'local') return await push(remote.updated_at);
+    conflictMuted = true; renderSyncStatus();
+    toast('两边的数据都先留着，没有同步');   /* 用户刚答过弹窗，这时提示一下不算打扰 */
+    return false;
+  } catch (e) {
+    if (!silent) toast('同步失败' + (e && e.status ? '（' + e.status + '）' : '') + '，稍后再试');
+    return false;
+  }
+}
+let syncBusy = null, syncAgain = false, syncAgainLoud = false;
+/* 同步的入口，同一时间只跑一个；跑的时候又来了同步请求，就紧接着再跑一遍。返回是否已和云端对齐 */
+function syncNow(silent) {
+  if (!auth) return Promise.resolve(false);
+  if (syncBusy) { syncAgain = true; syncAgainLoud = syncAgainLoud || !silent; return syncBusy; }
+  syncBusy = (async () => {
+    let ok, n = 0;
+    do { const loud = syncAgainLoud; syncAgain = syncAgainLoud = false; ok = await syncOnce(silent && !loud); } while (syncAgain && ++n < 3);   /* 每一轮只看这一轮里有没有再要求同步，最多 4 轮 */
+    syncBusy = null;
+    return ok;
+  })();
+  return syncBusy;
+}
+function renderSyncStatus() {
+  const el = $('#sync-status');
+  if (!el) return;
+  if (!auth) { el.textContent = ''; return; }
+  const t = lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '—';
+  el.textContent = '已登录 ' + (auth.email || '') + (conflictMuted ? ' · 云端和本机都有新改动，点「立即同步」选择用哪边' : ' · 上次同步 ' + t);
+}
+function renderSyncUI() {
+  const loginUI = $('#sync-login-ui'), okUI = $('#sync-ok-ui');
+  if (!loginUI) return;
+  if (auth) { loginUI.style.display = 'none'; okUI.style.display = 'block'; renderSyncStatus(); }
+  else { loginUI.style.display = 'block'; okUI.style.display = 'none'; }
+}
+function readLoginInput() {
+  const email = $('#sync-email').value.trim(), pass = $('#sync-pass').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('先填一个邮箱地址'); return null; }
+  if (pass.length < 6) { toast('密码至少 6 位'); return null; }
+  return { email, pass };
+}
+async function afterLoginOk() {
+  toast('登录成功');
+  renderSyncUI();
+  await syncNow(false);   /* 第一次在这台设备上登录时，本机还没和云端对齐过，两边都有数据会问用哪边 */
+}
+$('#btn-login').addEventListener('click', async () => {
+  const v = readLoginInput(); if (!v) return;
+  toast('登录中…');
+  try {
+    const ok = await passwordLogin(v.email, v.pass);
+    if (!ok) { toast('邮箱或密码不对'); return; }
+    await afterLoginOk();
+  } catch (e) { toast('连不上 Supabase：检查网络或代理'); }
+});
+$('#btn-register').addEventListener('click', async () => {
+  const v = readLoginInput(); if (!v) return;
+  toast('注册中…');
+  try {
+    const r = await passwordRegister(v.email, v.pass);
+    if (r.ok) { await afterLoginOk(); }
+    else if (r.error === 'user_already_exists' || r.error === 'exists') toast('这个邮箱已注册过，直接登录');
+    else if (r.error === 'email_provider_disabled') toast('Supabase 后台的 Email 登录总开关被关了，去打开');
+    else if (r.error === 'confirm') toast('需要先在 Supabase 后台关闭「Confirm email」再用注册');
+    else if (r.error === 'over_email_send_rate_limit' || r.error === 'rate') toast('操作太频繁，稍等一分钟再试');
+    else if (r.error === 'weak_password') toast('密码太简单，换一个至少 6 位的');
+    else if (r.error === 'validation_failed') toast('邮箱或密码格式不对');
+    else toast('注册失败：' + r.error);
+  } catch (e) { toast('连不上 Supabase：检查网络或代理'); }
+});
+$('#sync-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
+$('#btn-sync-now').addEventListener('click', async () => { if (await syncNow(false)) toast('已同步'); });
+$('#btn-logout').addEventListener('click', () => { saveAuth(null); clearTimeout(pushTimer); lastSyncAt = 0; conflictMuted = false; renderSyncUI(); toast('已退出，数据保留在本机'); });
+
 /* ═══ 启动 ═══ */
 purgeDeletedGoals();
+renderSyncUI();
+if (auth) syncNow(true);
+window.addEventListener('pagehide', () => {
+  if (!auth || !inSync()) return;
+  clearTimeout(pushTimer);
+  /* 页面马上要关了：本机还有没推上去的改动，就按记着的版本写一次；来不及的话下次打开再同步 */
+  if (localHash() !== sync.hash) writeCloud(sync.ver, true).catch(() => {});
+});
 renderTopDate(); renderCats(); renderSeg(); renderTimer(); renderTodayBrief();
 updateReviewBadge();
 setInterval(updateReviewBadge, 60 * 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && T.tick) loop(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { if (T.tick) loop(); if (auth && Date.now() - lastSyncAt > 5 * 60000) syncNow(true).catch(() => {}); }
+});
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // updateViaCache: 'none'：每次打开都向服务器确认 sw.js 有没有新版本
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});

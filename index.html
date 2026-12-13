@@ -1072,11 +1072,6 @@ document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click'
   if (T.phase !== 'idle') { toast('计时中，结束后再切换模式'); return; }
   db.mode = b.dataset.mode; save(); renderSeg(); renderTimer();
 }));
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
-    e.preventDefault(); $('#main-btn').click();
-  }
-});
 window.addEventListener('beforeunload', e => {
   if (T.phase === 'focus' || T.phase === 'paused') { e.preventDefault(); e.returnValue = ''; }
 });
@@ -1345,7 +1340,7 @@ function renderHabits(k, boxEl) {
   }).join('');
   box.querySelectorAll('.habit-row').forEach(row => row.querySelector('.cb').addEventListener('click', () => {
     const h = db.habits.find(x => x.id === row.dataset.h);
-    toggleHabit(h, k); renderHabits(k);
+    toggleHabit(h, k); renderHabits(k, box);
   }));
 }
 
